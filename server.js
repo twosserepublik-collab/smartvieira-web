@@ -759,7 +759,7 @@ const server = http.createServer(async (req, res) => {
       const backupData = await parseRequestBody(req);
       if (!backupData.pilgrims || !backupData.couriers) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'Formato de backup inv?lido' }));
+        return res.end(JSON.stringify({ error: 'Formato de backup inválido' }));
       }
       const curDb = loadDb();
       if (!backupData.smtpConfig && curDb.smtpConfig) backupData.smtpConfig = curDb.smtpConfig;
@@ -919,7 +919,7 @@ const server = http.createServer(async (req, res) => {
       const cleanPhoneDigits = String(phone || '').replace(/\D/g, '');
       if (cleanPhoneDigits.length < 9) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ success: false, message: 'Introduce un n?mero de tel?fono m?vil v?lido (m?nimo 9 d?gitos)' }));
+        return res.end(JSON.stringify({ success: false, message: 'Introduce un número de teléfono móvil válido (mínimo 9 dígitos)' }));
       }
 
       if ((accessCode || '').trim() !== DEFAULT_COURIER_ACCESS_CODE) {
@@ -1431,11 +1431,27 @@ const server = http.createServer(async (req, res) => {
       let updatedCount = 0;
       const updatedReservations = [];
 
+      const todaySpainStr = (() => {
+        try {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Europe/Madrid',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).formatToParts(new Date());
+          return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+        } catch (e) {
+          return new Date().toISOString().split('T')[0];
+        }
+      })();
+
       db.reservations.forEach(r => {
         const rId = (r.smartVieiraId || '').trim().toUpperCase();
         const isMyCompany = !r.companyName ||
           r.companyName.trim().toLowerCase() === (courier.companyName || '').trim().toLowerCase();
-        if (idsToPickup.includes(rId) && r.status !== 'ENTREGADA' && isMyCompany) {
+        const rDate = r.transportDate ? String(r.transportDate).trim().slice(0, 10) : '';
+        const isDueToday = !rDate || !/^\d{4}-\d{2}-\d{2}$/.test(rDate) || rDate <= todaySpainStr;
+        if (idsToPickup.includes(rId) && r.status !== 'ENTREGADA' && isMyCompany && isDueToday) {
           r.status = 'EN_CAMINO';
           r.pickedUpAt = new Date().toISOString();
           r.courierId = courier.id;
@@ -2490,13 +2506,14 @@ const server = http.createServer(async (req, res) => {
         res.end('Error loading file');
       } else {
         const isImage = ['.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico'].includes(ext);
+        const isCrawlerAsset = filePath.endsWith('robots.txt') || filePath.endsWith('sitemap.xml');
         const headers = {
           'Content-Type': contentType,
           'Cache-Control': isImage
             ? 'public, max-age=604800, immutable'
-            : (isSeoPage ? 'public, max-age=3600' : 'no-cache, no-store, must-revalidate')
+            : ((isSeoPage || isCrawlerAsset) ? 'public, max-age=3600' : 'no-cache, no-store, must-revalidate')
         };
-        if (!isImage && !isSeoPage) {
+        if (!isImage && !isSeoPage && !isCrawlerAsset) {
           headers['Pragma'] = 'no-cache';
           headers['Expires'] = '0';
         }

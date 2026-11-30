@@ -356,7 +356,7 @@
     </div>
     <div class="sv-splash-brand">
       <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 27px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em;">Smart<span style="color: #D97706;">Vieira</span></div>
-      <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.2em; color: #475569; margin-top: 5px; text-transform: uppercase;">Log?stica y Reparto</div>
+      <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.2em; color: #475569; margin-top: 5px; text-transform: uppercase;">Logística y Reparto</div>
     </div>
     <div class="sv-progress-track">
       <div class="sv-progress-fill" style="background: linear-gradient(90deg, #1E3A5F, #F59E0B);"></div>
@@ -568,7 +568,7 @@
           <input type="number" step="0.10" id="regPrice" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:bg-white focus:border-amber-500 focus:outline-none shadow-sm" placeholder="Ej: 5.00">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">? Hora l?mite para reservas en el mismo d?a</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">⏰ Hora límite para reservas en el mismo día</label>
           <select id="regCutoffTime" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 font-bold focus:bg-white focus:border-amber-500 shadow-sm">
             <option value="07:00">07:00 AM</option>
             <option value="07:30">07:30 AM</option>
@@ -577,14 +577,14 @@
             <option value="09:00">09:00 AM</option>
             <option value="10:00">10:00 AM</option>
             <option value="12:00">12:00 PM</option>
-            <option value="23:59">23:59 (Sin l?mite / Pruebas)</option>
+            <option value="23:59">23:59 (Sin límite / Pruebas)</option>
           </select>
-          <p class="text-[10px] text-slate-500 mt-1">A partir de esta hora, las nuevas reservas pasar?n autom?ticamente para el d?a siguiente.</p>
+          <p class="text-[10px] text-slate-500 mt-1">A partir de esta hora, las nuevas reservas pasarán automáticamente para el día siguiente.</p>
         </div>
         
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono Móvil *</label>
-          <input type="tel" id="regPhone" required minlength="9" maxlength="18" pattern="[+0-9\s\-]{9,18}" title="Introduce un tel?fono v?lido de al menos 9 d?gitos" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:border-amber-500 shadow-sm" placeholder="+34 600 000 000">
+          <input type="tel" id="regPhone" required minlength="9" maxlength="18" pattern="[+0-9\s\-]{9,18}" title="Introduce un teléfono válido de al menos 9 dígitos" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:border-amber-500 shadow-sm" placeholder="+34 600 000 000">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico *</label>
@@ -738,7 +738,7 @@
             <p><span class="font-bold text-slate-500">Ruta:</span> <span id="perfilRuta" class="font-black text-slate-900"></span></p>
             <p><span class="font-bold text-slate-500">Correo:</span> <span id="perfilCorreo" class="font-black text-slate-900"></span></p>
             <div class="pt-2.5 mt-2.5 border-t border-slate-200 space-y-1.5">
-              <label class="block text-[11px] font-bold text-slate-600">? Hora l?mite reservas en el mismo d?a:</label>
+              <label class="block text-[11px] font-bold text-slate-600">⏰ Hora límite reservas en el mismo día:</label>
               <div class="flex gap-2">
                 <select id="perfilCutoffTime" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-900">
                   <option value="07:00">07:00 AM</option>
@@ -748,7 +748,7 @@
                   <option value="09:00">09:00 AM</option>
                   <option value="10:00">10:00 AM</option>
                   <option value="12:00">12:00 PM</option>
-                  <option value="23:59">23:59 (Sin l?mite / Pruebas)</option>
+                  <option value="23:59">23:59 (Sin límite / Pruebas)</option>
                 </select>
                 <button type="button" onclick="saveCourierCutoffTime()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black">Guardar</button>
               </div>
@@ -1307,7 +1307,7 @@
       const pass2       = document.getElementById('courierRegPass2') ? document.getElementById('courierRegPass2').value : pass1;
       const regPhoneVal = document.getElementById('regPhone') ? document.getElementById('regPhone').value.trim() : '';
       if (regPhoneVal.replace(/\D/g, '').length < 9) {
-        showAuthError('?? Introduce un n?mero de tel?fono m?vil v?lido (m?nimo 9 d?gitos).');
+        showAuthError('⚠️ Introduce un número de teléfono móvil válido (mínimo 9 dígitos).');
         return;
       }
       if (pass1.length < 6) {
@@ -1350,7 +1350,7 @@
         if (data.token) localStorage.setItem('vieira_courier_token', data.token);
       } catch (err) {
         console.log("Network error during register:", err);
-        showAuthError('Error de conexi?n con el servidor. Comprueba tu internet e int?ntalo de nuevo.');
+        showAuthError('Error de conexión con el servidor. Comprueba tu internet e inténtalo de nuevo.');
         return;
       }
 
@@ -1839,11 +1839,11 @@
         const compParam = (currentCourier && currentCourier.companyName) ? '?companyName=' + encodeURIComponent(currentCourier.companyName) : '';
         const res  = await fetch(getApiUrl('/api/courier/reservations' + compParam), { headers: getCourierAuthHeaders() });
         if (res.status === 401 || res.status === 403) {
-          forceReturnToCourierLogin('Tu sesi?n ha caducado o no es v?lida. Inicia sesi?n de nuevo.');
+          forceReturnToCourierLogin('Tu sesión ha caducado o no es válida. Inicia sesión de nuevo.');
           return;
         }
         const data = await res.json();
-        if (!data.success && data.message && /no autorizada|caducad|sesi?n/i.test(data.message)) {
+        if (!data.success && data.message && /no autorizada|caducad|sesi[oó]n/i.test(data.message)) {
           forceReturnToCourierLogin(data.message);
           return;
         }
@@ -1873,16 +1873,44 @@
           myHired.forEach(r => knownCourierReservationIds.add(r.id));
           isFirstCourierLoad = false;
 
-          myHiredReservationsObjects = myHired;
-          myHiredSmartVieiraIds      = myHired.map(r => r.smartVieiraId);
+          // Strict date separation (Europe/Madrid): future bookings NEVER appear in today's pickup/BLE!
+          const todaySpainStr = (() => {
+            try {
+              const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Europe/Madrid',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+              }).formatToParts(new Date());
+              return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+            } catch (e) {
+              const d = new Date();
+              return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+          })();
+          const isFutureBooking = (r) => {
+            if (!r || !r.transportDate) return false;
+            const dt = String(r.transportDate).trim().slice(0, 10);
+            return /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt > todaySpainStr;
+          };
 
-          // Count by status
-          const countEnCamino = myHired.filter(r => r.status === 'EN_CAMINO').length;
-          const countEntregada = myHired.filter(r => r.status === 'ENTREGADA').length;
-          const countPendiente = myHired.filter(r => r.status !== 'EN_CAMINO' && r.status !== 'ENTREGADA').length;
+          const myTodayHired = myHired.filter(r => !isFutureBooking(r));
+          const myFutureHired = myHired
+            .filter(r => isFutureBooking(r))
+            .sort((a, b) => String(a.transportDate || '').localeCompare(String(b.transportDate || '')));
+
+          // Operational arrays ONLY contain today's (or active/overdue) reservations — NEVER future days!
+          myHiredReservationsObjects = myTodayHired;
+          myHiredSmartVieiraIds      = myTodayHired.map(r => r.smartVieiraId);
+
+          // Count by status (TODAY operational)
+          const countEnCamino = myTodayHired.filter(r => r.status === 'EN_CAMINO').length;
+          const countEntregada = myTodayHired.filter(r => r.status === 'ENTREGADA').length;
+          const countPendiente = myTodayHired.filter(r => r.status !== 'EN_CAMINO' && r.status !== 'ENTREGADA').length;
 
           // Badge
-          document.getElementById('txtLuggageCountBadge').innerText = `${myHired.length} Total (${countEnCamino} en ruta)`;
+          const futureSuffix = myFutureHired.length > 0 ? ` • ${myFutureHired.length} próx. días` : '';
+          document.getElementById('txtLuggageCountBadge').innerText = `${myTodayHired.length} Hoy (${countEnCamino} en ruta)${futureSuffix}`;
 
           // If there are backpacks in transit, auto-resume GPS tracking!
           if (countEnCamino > 0) {
@@ -1905,21 +1933,21 @@
           if (pickupSelect) {
             const prevOrigin = pickupSelect.value;
             const pendingOriginHostels = [...new Set(
-              myHired.filter(r => r.status !== 'ENTREGADA' && r.status !== 'EN_CAMINO').map(r => r.originAlbergue).filter(Boolean)
+              myTodayHired.filter(r => r.status !== 'ENTREGADA' && r.status !== 'EN_CAMINO').map(r => r.originAlbergue).filter(Boolean)
             )];
             const allOriginHostels = [...new Set(
-              myHired.filter(r => r.status !== 'ENTREGADA').map(r => r.originAlbergue).filter(Boolean)
+              myTodayHired.filter(r => r.status !== 'ENTREGADA').map(r => r.originAlbergue).filter(Boolean)
             )];
             const originsToShow = pendingOriginHostels.length > 0 ? pendingOriginHostels : allOriginHostels;
             if (originsToShow.length === 0) {
-              pickupSelect.innerHTML = `<option value="">Sin albergues de recogida pendientes</option>`;
+              pickupSelect.innerHTML = `<option value="">Sin albergues de recogida para hoy</option>`;
             } else {
               pickupSelect.innerHTML = originsToShow.map(h => {
-                const pendCnt = myHired.filter(r => r.originAlbergue === h && r.status !== 'EN_CAMINO' && r.status !== 'ENTREGADA').length;
-                const totCnt = myHired.filter(r => r.originAlbergue === h && r.status !== 'ENTREGADA').length;
+                const pendCnt = myTodayHired.filter(r => r.originAlbergue === h && r.status !== 'EN_CAMINO' && r.status !== 'ENTREGADA').length;
+                const totCnt = myTodayHired.filter(r => r.originAlbergue === h && r.status !== 'ENTREGADA').length;
                 const safeVal = String(h).replace(/"/g, '&quot;');
-                const tag = pendCnt > 0 ? `${pendCnt} pendiente${pendCnt !== 1 ? 's' : ''}` : `${totCnt} recogida${totCnt !== 1 ? 's' : ''} ?`;
-                return `<option value="${safeVal}">?? ${h} (${tag})</option>`;
+                const tag = pendCnt > 0 ? `${pendCnt} pendiente${pendCnt !== 1 ? 's' : ''}` : `${totCnt} recogida${totCnt !== 1 ? 's' : ''} ✓`;
+                return `<option value="${safeVal}">🏨 ${h} (${tag})</option>`;
               }).join('');
               if (prevOrigin && originsToShow.includes(prevOrigin)) {
                 pickupSelect.value = prevOrigin;
@@ -1931,18 +1959,18 @@
           const dropSelect = document.getElementById('courierDropoffHostelSelect');
           const prevSelectedHostel = dropSelect ? dropSelect.value : '';
           const activeDropHostels = [...new Set(
-            myHired.filter(r => r.status === 'EN_CAMINO').map(r => r.destinationAlbergue).filter(Boolean)
+            myTodayHired.filter(r => r.status === 'EN_CAMINO').map(r => r.destinationAlbergue).filter(Boolean)
           )];
-          const allDropHostels = [...new Set(myHired.map(r => r.destinationAlbergue).filter(Boolean))];
+          const allDropHostels = [...new Set(myTodayHired.map(r => r.destinationAlbergue).filter(Boolean))];
 
           const hostelsToShow = activeDropHostels.length > 0 ? activeDropHostels : allDropHostels;
           if (hostelsToShow.length === 0) {
-            dropSelect.innerHTML = `<option value="">Sin albergues de destino contratados a?n</option>`;
+            dropSelect.innerHTML = `<option value="">Sin albergues de destino contratados aún</option>`;
           } else {
             dropSelect.innerHTML = hostelsToShow.map(h => {
-              const countInTransit = myHired.filter(r => r.destinationAlbergue === h && r.status === 'EN_CAMINO').length;
+              const countInTransit = myTodayHired.filter(r => r.destinationAlbergue === h && r.status === 'EN_CAMINO').length;
               const safeVal = String(h).replace(/"/g, '&quot;');
-              return `<option value="${safeVal}">?? ${h} (${countInTransit} mochila${countInTransit !== 1 ? 's' : ''} en ruta)</option>`;
+              return `<option value="${safeVal}">🏨 ${h} (${countInTransit} mochila${countInTransit !== 1 ? 's' : ''} en ruta)</option>`;
             }).join('');
             if (prevSelectedHostel && hostelsToShow.includes(prevSelectedHostel)) {
               dropSelect.value = prevSelectedHostel;
@@ -1960,7 +1988,7 @@
           if (pVeh) pVeh.innerText = currentCourier.vehicle || 'Furgón';
           if (pRut) {
             const tramo = (currentCourier.routeStart && currentCourier.routeEnd)
-              ? ` (${currentCourier.routeStart} ? ${currentCourier.routeEnd})`
+              ? ` (${currentCourier.routeStart} → ${currentCourier.routeEnd})`
               : '';
             pRut.innerText = (currentCourier.routes || 'Camino de Santiago') + tramo;
           }
@@ -1968,7 +1996,7 @@
           const pCut = document.getElementById('perfilCutoffTime');
           if (pCut && !pCut.dataset.dirty) pCut.value = currentCourier.cutoffTime || '08:00';
 
-          // Render checklist
+          // Render checklist (TODAY operational + FUTURE scheduled clearly separated)
           const checkBox = document.getElementById('courierChecklistContainer');
           if (myHired.length === 0) {
             checkBox.innerHTML = `
@@ -1978,15 +2006,17 @@
                 <p class="text-[10px] text-slate-500">Pulsa 🔄 para refrescar manualmente.</p>
               </div>`;
           } else {
-            checkBox.innerHTML = myHired.map(r => {
-              let statusBadge = '<span class="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-md font-bold">🟡 PENDIENTE RECOGIDA</span>';
-              let borderColor = 'border-amber-200';
-              if (r.status === 'EN_CAMINO') {
+            const renderReservationCard = (r, isFuture) => {
+              let statusBadge = isFuture
+                ? `<span class="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-md font-bold">📅 PROGRAMADA (${String(r.transportDate).split('-').reverse().join('/')})</span>`
+                : '<span class="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-md font-bold">🟡 PENDIENTE RECOGIDA</span>';
+              let borderColor = isFuture ? 'border-indigo-200 bg-indigo-50/30' : 'border-amber-200 bg-white';
+              if (!isFuture && r.status === 'EN_CAMINO') {
                 statusBadge = '<span class="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-md font-bold animate-pulse">🚚 EN CAMINO (GPS)</span>';
-                borderColor = 'border-blue-400';
-              } else if (r.status === 'ENTREGADA') {
+                borderColor = 'border-blue-400 bg-white';
+              } else if (!isFuture && r.status === 'ENTREGADA') {
                 statusBadge = '<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-md font-bold">✅ ENTREGADA</span>';
-                borderColor = 'border-emerald-200';
+                borderColor = 'border-emerald-200 bg-white';
               }
 
               let locDetail = '';
@@ -1997,23 +2027,39 @@
               }
 
               return `
-              <div class="p-3.5 rounded-xl bg-white border ${borderColor} space-y-1.5 shadow-sm">
-                <div class="flex justify-between items-start">
+              <div class="p-3.5 rounded-xl border ${borderColor} space-y-1.5 shadow-sm">
+                <div class="flex justify-between items-start gap-2">
                   <div>
                     <strong class="text-slate-900 block text-xs">📦 ${r.originAlbergue}</strong>
                     <strong class="text-emerald-700 block text-xs">→ 🏁 ${r.destinationAlbergue}</strong>
                   </div>
                   ${statusBadge}
                 </div>
-                <div class="text-[10px] text-slate-400">
+                <div class="text-[10px] text-slate-500">
                   Peregrino: <span class="text-blue-600 font-bold">${r.pilgrimEmail}</span> •
-                  Vieira: <span class="font-mono text-amber-700 font-bold">${r.smartVieiraId}</span>${r.transportDate ? ` ? ?? <span class="font-bold text-slate-700">${r.transportDate.split('-').reverse().join('/')}</span>` : ''}
+                  Vieira: <span class="font-mono text-amber-700 font-bold">${r.smartVieiraId}</span>${r.transportDate ? ` • 📅 <span class="font-bold text-slate-700">${r.transportDate.split('-').reverse().join('/')}</span>` : ''}
                 </div>
                 ${locDetail}
-              </div>
-            `;
-            }).join('');
+              </div>`;
+            };
+
+            const todayHtml = myTodayHired.length > 0
+              ? myTodayHired.map(r => renderReservationCard(r, false)).join('')
+              : `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500 font-semibold">✅ No tienes mochilas pendientes de recoger hoy.</div>`;
+
+            const futureHtml = myFutureHired.length > 0
+              ? `<div class="pt-3 mt-3 border-t border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-indigo-700">📅 Reservas programadas próximos días (${myFutureHired.length})</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500">No aparecen en Recogida ni Bluetooth hasta que llegue el día del transporte.</p>
+                  ${myFutureHired.map(r => renderReservationCard(r, true)).join('')}
+                </div>`
+              : '';
+
+            checkBox.innerHTML = todayHtml + futureHtml;
           }
+
         }
       } catch (err) {
         console.error('Error loading courier reservations:', err);
@@ -2070,7 +2116,7 @@
     }
 
     // ── Connect to ALL ids, update counter live, send command ────────
-    // ?? GLOBO DE NOTIFICACI?N PARA NUEVAS RESERVAS ??????????????????
+    // ── GLOBO DE NOTIFICACIÓN PARA NUEVAS RESERVAS ────────────────────
     let globoAutoHideTimer = null;
 
     function updateCourierGloboBadge() {
@@ -2094,13 +2140,13 @@
       if (routeEl && booking) {
         const orig = booking.originAlbergue || booking.origin || 'Albergue Origen';
         const dest = booking.destinationAlbergue || booking.destination || 'Albergue Destino';
-        routeEl.innerText = `${orig} ? ${dest}`;
+        routeEl.innerText = `${orig} → ${dest}`;
       }
       if (detEl) {
         const idTxt = (booking && booking.smartVieiraId) ? booking.smartVieiraId : 'SmartVieira';
         detEl.innerText = count > 1
-          ? `${count} nuevas mochilas asignadas ? Pulsa para verlas`
-          : `${idTxt} asignada ? Pulsa para verla`;
+          ? `${count} nuevas mochilas asignadas • Pulsa para verlas`
+          : `${idTxt} asignada • Pulsa para verla`;
       }
       if (timeEl) {
         const d = new Date();
@@ -2125,7 +2171,7 @@
       if (typeof switchCourierTab === 'function') switchCourierTab('mochilas');
     }
 
-    // ?? NATIVE BLE BATCH CONFIRMATION ENGINE ????????????????????????
+    // ── NATIVE BLE BATCH CONFIRMATION ENGINE ─────────────────────────
     const nativeBleBatchResolvers = {};
     let livePickupScanSession = null;
 
@@ -2172,11 +2218,11 @@
 
       if (elMissing) {
         if (liveConfirmedSet && leftRes.length > 0) {
-          const items = leftRes.map(r => `? <span class="font-mono">${r.smartVieiraId}</span> (${r.pilgrimEmail || 'Peregrino'})`).join('<br>');
-          elMissing.innerHTML = `?? <strong>Falta${leftRes.length !== 1 ? 'n' : ''} ${leftRes.length} mochila${leftRes.length !== 1 ? 's' : ''} por recoger aqu?:</strong><br>${items}`;
+          const items = leftRes.map(r => `• <span class="font-mono">${r.smartVieiraId}</span> (${r.pilgrimEmail || 'Peregrino'})`).join('<br>');
+          elMissing.innerHTML = `⚠️ <strong>Falta${leftRes.length !== 1 ? 'n' : ''} ${leftRes.length} mochila${leftRes.length !== 1 ? 's' : ''} por recoger aquí:</strong><br>${items}`;
           elMissing.classList.remove('hidden');
         } else if (leftRes.length === 0) {
-          elMissing.innerHTML = '? <strong>?Todas las mochilas de este albergue recogidas! No queda ninguna atr?s.</strong>';
+          elMissing.innerHTML = '✅ <strong>¡Todas las mochilas de este albergue recogidas! No queda ninguna atrás.</strong>';
           elMissing.className = 'text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl p-2 font-semibold text-center';
           elMissing.classList.remove('hidden');
         } else {
@@ -2240,7 +2286,7 @@
       })();
     }
 
-    // ?? Visual 2-minute countdown timer (only started AFTER real BLE confirmation) ??
+    // ── Visual 2-minute countdown timer (only started AFTER real BLE confirmation) ──
     let blinkIntervalMap = {};
     let activeBlinkTargetsMap = {};
 
@@ -2267,11 +2313,11 @@
           <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold text-center space-y-1.5 shadow-sm">
             <div class="flex items-center justify-center space-x-2">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
-              <span class="text-sm font-black text-slate-900">${headerTitle || '? PARPADEO ESP32 ACTIVO (2 MIN)'}</span>
+              <span class="text-sm font-black text-slate-900">${headerTitle || '⚡ PARPADEO ACTIVO (2 MIN)'}</span>
             </div>
-            <p class="font-mono text-emerald-700 text-sm font-extrabold">?? Restan ${secondsLeft} seg (${total} Vieira${total !== 1 ? 's' : ''} confirmada${total !== 1 ? 's' : ''})</p>
+            <p class="font-mono text-emerald-700 text-sm font-extrabold">⏱️ Restan ${secondsLeft} seg (${total} Vieira${total !== 1 ? 's' : ''} confirmada${total !== 1 ? 's' : ''})</p>
             <button type="button" onclick="stopBlinkCountdown('${btnId}', '${statusId}')" class="px-4 py-1.5 bg-red-100 text-red-700 text-[11px] rounded-xl font-black border border-red-300 hover:bg-red-200 transition-all">
-              ?? Detener Parpadeo
+              🛑 Detener Parpadeo
             </button>
           </div>
         `;
@@ -2330,23 +2376,23 @@
       if (status) {
         status.innerHTML = `
           <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold text-center">
-            ? Ciclo de parpadeo completado. LEDs apagados.
+            ✅ Ciclo de parpadeo completado. LEDs apagados.
           </div>
         `;
       }
     }
 
-    // ?? RECOGIDA GENERAL POR ALBERGUE DE ORIGEN + CONTADOR EN VIVO ??
+    // ── RECOGIDA GENERAL POR ALBERGUE DE ORIGEN + CONTADOR EN VIVO ──
     async function triggerBulkPickupBlink() {
       if (myHiredSmartVieiraIds.length === 0) {
-        alert('?? No tienes mochilas asignadas todav?a.\nEspera a que un peregrino contrate tu servicio o pulsa ?? para refrescar.');
+        alert('🎒 No tienes mochilas asignadas para hoy todavía.\nEspera a que un peregrino contrate tu servicio o pulsa 🔄 para refrescar.');
         return;
       }
 
       const selOrigin = document.getElementById('courierPickupHostelSelect');
       const selectedOrigin = selOrigin ? selOrigin.value : '';
       if (!selectedOrigin) {
-        alert('?? Selecciona el albergue de origen donde est?s recogiendo las mochilas.');
+        alert('🏨 Selecciona el albergue de origen donde estás recogiendo las mochilas.');
         return;
       }
 
@@ -2355,7 +2401,7 @@
       );
       if (pendingReservations.length === 0) {
         updatePickupHostelCounter(new Set());
-        alert(`? Ya has recogido todas las mochilas contratadas en "${selectedOrigin}".`);
+        alert(`✅ Ya has recogido todas las mochilas contratadas en "${selectedOrigin}".`);
         return;
       }
 
@@ -2364,7 +2410,7 @@
       const pickupStatusEl = document.getElementById('pickupStatus');
       if (btnPickup) btnPickup.disabled = true;
       pickupStatusEl.classList.remove('hidden');
-      pickupStatusEl.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold text-center animate-pulse">?? Buscando ${pendingIds.length} mochila(s) en "${selectedOrigin}" por Bluetooth...</div>`;
+      pickupStatusEl.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold text-center animate-pulse">📡 Buscando ${pendingIds.length} mochila(s) en "${selectedOrigin}" por Bluetooth...</div>`;
 
       // Start live countdown session (updates 1-by-1 as each shell connects & blinks!)
       livePickupScanSession = { origin: selectedOrigin, confirmedSet: new Set() };
@@ -2381,8 +2427,8 @@
         if (btnPickup) btnPickup.disabled = false;
         pickupStatusEl.innerHTML = `
           <div class="p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold text-center">
-            ?? No se ha detectado ninguna SmartVieira de "${selectedOrigin}" cerca por Bluetooth.<br>
-            <span class="font-normal text-[11px]">Ninguna mochila se ha marcado como recogida. Ac?rcate a las mochilas y vuelve a intentarlo.</span>
+            ⚠️ No se ha detectado ninguna SmartVieira de "${selectedOrigin}" cerca por Bluetooth.<br>
+            <span class="font-normal text-[11px]">Ninguna mochila se ha marcado como recogida. Acércate a las mochilas y vuelve a intentarlo.</span>
           </div>
         `;
         return;
@@ -2390,8 +2436,8 @@
 
       const remainingMissing = pendingIds.length - confirmedIds.length;
       const titleMsg = remainingMissing === 0
-        ? `? ?TODAS RECOGIDAS (${confirmedIds.length}/${pendingIds.length})!`
-        : `?? RECOGIDAS ${confirmedIds.length}/${pendingIds.length} ? FALTA${remainingMissing !== 1 ? 'N' : ''} ${remainingMissing}`;
+        ? `✅ ¡TODAS RECOGIDAS (${confirmedIds.length}/${pendingIds.length})!`
+        : `⚠️ RECOGIDAS ${confirmedIds.length}/${pendingIds.length} • FALTA${remainingMissing !== 1 ? 'N' : ''} ${remainingMissing}`;
 
       // 2. Start visual blink timer ONLY for confirmed physical shells
       startBlinkVisualTimer(confirmedIds, 'btnPickup', 'pickupStatus', titleMsg);
@@ -2420,11 +2466,11 @@
       }
     }
 
-    // ?? ENTREGA EN ALBERGUE (STRICT: ONLY EN_CAMINO + ONLY SHELLS DETECTED BY BLE) ??
+    // ── ENTREGA EN ALBERGUE (STRICT: ONLY EN_CAMINO + ONLY SHELLS DETECTED BY BLE) ──
     async function triggerHostelDropoffBlink() {
       const selectedHostel = document.getElementById('courierDropoffHostelSelect').value;
       if (!selectedHostel) {
-        alert('?? Selecciona el albergue de destino en el desplegable.');
+        alert('🏨 Selecciona el albergue de destino en el desplegable.');
         return;
       }
 
@@ -2435,7 +2481,7 @@
       const targetIds = [...new Set(targetReservations.map(r => r.smartVieiraId).filter(Boolean))];
 
       if (targetIds.length === 0) {
-        alert(`?? No hay mochilas recogidas (EN CAMINO) para entregar en "${selectedHostel}".\nDebes realizar la Recogida primero.`);
+        alert(`⚠️ No hay mochilas recogidas (EN CAMINO) para entregar en "${selectedHostel}".\nDebes realizar la Recogida primero.`);
         return;
       }
 
@@ -2443,7 +2489,7 @@
       const dropStatusEl = document.getElementById('dropoffStatus');
       if (btnDropoff) btnDropoff.disabled = true;
       dropStatusEl.classList.remove('hidden');
-      dropStatusEl.innerHTML = `<div class="p-3 rounded-xl bg-blue-50 border border-blue-300 text-blue-900 text-xs font-bold text-center animate-pulse">?? Buscando ${targetIds.length} SmartVieira(s) de este albergue por Bluetooth...</div>`;
+      dropStatusEl.innerHTML = `<div class="p-3 rounded-xl bg-blue-50 border border-blue-300 text-blue-900 text-xs font-bold text-center animate-pulse">📡 Buscando ${targetIds.length} SmartVieira(s) de este albergue por Bluetooth...</div>`;
 
       // 1. Scan & blink ONLY shells physically present in the van for this hostel
       const confirmedIds = await runNativeBleBatch(targetIds, 'DELIVERY:168,85,247', 'dropoff');
@@ -2452,7 +2498,7 @@
         if (btnDropoff) btnDropoff.disabled = false;
         dropStatusEl.innerHTML = `
           <div class="p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold text-center">
-            ?? No se ha detectado ninguna SmartVieira de "${selectedHostel}" cerca por Bluetooth.<br>
+            ⚠️ No se ha detectado ninguna SmartVieira de "${selectedHostel}" cerca por Bluetooth.<br>
             <span class="font-normal text-[11px]">Ninguna mochila se ha marcado como entregada.</span>
           </div>
         `;
@@ -2460,7 +2506,7 @@
       }
 
       // 2. Start visual timer ONLY for confirmed physical shells
-      startBlinkVisualTimer(confirmedIds, 'btnDropoff', 'dropoffStatus', '?? ENTREGA CONFIRMADA ? PARPADEO ACTIVO');
+      startBlinkVisualTimer(confirmedIds, 'btnDropoff', 'dropoffStatus', '🎉 ENTREGA CONFIRMADA • PARPADEO ACTIVO');
 
       // 3. Get exact GPS coordinates (WebView Geolocation + Native Android fallback)
       const coords = await getCurrentCoordsFast();
@@ -2508,13 +2554,13 @@
           localStorage.setItem('vieira_courier_session', JSON.stringify(currentCourier));
           sel.dataset.dirty = '';
           if (msg) {
-            msg.innerText = '? Hora l?mite guardada (' + data.cutoffTime + '). A partir de esta hora las reservas pasan al d?a siguiente.';
+            msg.innerText = '✅ Hora límite guardada (' + data.cutoffTime + '). A partir de esta hora las reservas pasan al día siguiente.';
             msg.classList.remove('hidden');
             setTimeout(() => msg.classList.add('hidden'), 5000);
           }
         }
       } catch (e) {
-        alert('Error guardando la hora l?mite.');
+        alert('Error guardando la hora límite.');
       }
     }
 
