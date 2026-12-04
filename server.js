@@ -2453,6 +2453,24 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // ── SMART APP DOWNLOAD REDIRECT (/app) ──────────────────────────
+  // Android -> Google Play Store directly
+  // iOS     -> Apple App Store (IOS_APP_STORE_URL when published, or web app until then)
+  // Desktop -> /descargar.html
+  if ((reqPath === '/app' || reqPath === '/app/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    const ua = String(req.headers['user-agent'] || '').toLowerCase();
+    const isAndroid = /android/.test(ua);
+    const isIos = /iphone|ipad|ipod/.test(ua);
+    const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.smartvieira.peregrino';
+    const iosStoreUrl = process.env.IOS_APP_STORE_URL || 'https://www.smartvieira.com/pilgrim-app.html';
+    const targetUrl = isAndroid ? playStoreUrl : (isIos ? iosStoreUrl : 'https://www.smartvieira.com/descargar.html');
+    res.writeHead(302, {
+      'Location': targetUrl,
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    return res.end();
+  }
+
   // =========================================================================
   // STATIC FILE SERVING
   // =========================================================================
