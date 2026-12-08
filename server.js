@@ -1892,21 +1892,56 @@ const server = http.createServer(async (req, res) => {
   // ── PUBLIC COURIERS LISTING (PARA PLANIFICADOR DE PEREGRINO) ────────
   if (reqPath === '/api/couriers/public' && req.method === 'GET') {
     const db = loadDb();
+    const todaySpainStr = (() => {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Europe/Madrid',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+      } catch (e) {
+        return new Date().toISOString().split('T')[0];
+      }
+    })();
+
+    const allRes = db.reservations || [];
     const safeCouriers = (db.couriers || [])
       .filter(c => c.isActive !== false)
-      .map(c => ({
-        id: c.id,
-        companyName: c.companyName || '',
-        driverName: c.driverName || '',
-        vehicle: c.vehicle || 'Furgón de Etapa',
-        routes: c.routes || 'Camino Inglés',
-        routeStart: c.routeStart || '',
-        routeEnd: c.routeEnd || '',
-        pricePerBag: c.pricePerBag || 6.50,
-        phone: c.phone || '',
-        cutoffTime: c.cutoffTime || '08:00',
-        isActive: true
-      }));
+      .map(c => {
+        const compLow = (c.companyName || '').trim().toLowerCase();
+        const pendingSet = new Set();
+        const pickedSet = new Set();
+        for (const r of allRes) {
+          if (!r || !r.originAlbergue) continue;
+          const rComp = (r.companyName || '').trim().toLowerCase();
+          if (compLow && rComp && rComp !== compLow) continue;
+          const rDate = r.transportDate ? String(r.transportDate).trim().slice(0, 10) : '';
+          const origLow = String(r.originAlbergue).trim().toLowerCase();
+          if (r.status !== 'EN_CAMINO' && r.status !== 'ENTREGADA') {
+            if (!rDate || rDate === todaySpainStr) pendingSet.add(origLow);
+          } else {
+            const pickedToday = r.pickedUpAt && String(r.pickedUpAt).slice(0, 10) === todaySpainStr;
+            if (rDate === todaySpainStr || pickedToday) pickedSet.add(origLow);
+          }
+        }
+        return {
+          id: c.id,
+          companyName: c.companyName || '',
+          driverName: c.driverName || '',
+          vehicle: c.vehicle || 'Furgón de Etapa',
+          routes: c.routes || 'Camino Inglés',
+          routeStart: c.routeStart || '',
+          routeEnd: c.routeEnd || '',
+          pricePerBag: c.pricePerBag || 6.50,
+          phone: c.phone || '',
+          cutoffTime: c.cutoffTime || '08:00',
+          pendingTodayHostels: Array.from(pendingSet),
+          pickedUpTodayHostels: Array.from(pickedSet),
+          isActive: true
+        };
+      });
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({

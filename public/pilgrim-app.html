@@ -6999,14 +6999,8 @@
             </div>
           `;
         } else {
-          const nowObj = new Date();
-          const nowTotalMins = nowObj.getHours() * 60 + nowObj.getMinutes();
-          const getCutoffInfo = (c) => {
-            const cut = (c.cutoffTime && /^\d{2}:\d{2}$/.test(c.cutoffTime)) ? c.cutoffTime : '08:00';
-            const [hh, mm] = cut.split(':').map(n => parseInt(n, 10));
-            const availToday = nowTotalMins < (hh * 60 + mm);
-            return { cut, availToday };
-          };
+          const selectedOriginHostel = (document.getElementById('pickupHostelSelect')?.value || '').trim();
+          const getCutoffInfo = (c) => evaluateCourierTodayAvailability(c, selectedOriginHostel);
           matchingCouriers.sort((a, b) => {
             const ia = getCutoffInfo(a).availToday ? 0 : 1;
             const ib = getCutoffInfo(b).availToday ? 0 : 1;
@@ -7016,10 +7010,17 @@
           availableCouriersFromDb = matchingCouriers;
 
           container.innerHTML = matchingCouriers.map((c) => {
-            const { cut, availToday } = getCutoffInfo(c);
-            const availBadge = availToday
-              ? `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">🟢 Disponible HOY (hasta ${cut})</span>`
-              : `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">📅 Desde MAÑANA (límite ${cut})</span>`;
+            const { cut, availToday, reason } = getCutoffInfo(c);
+            let availBadge = '';
+            if (reason === 'PENDING_VAN_COMING') {
+              availBadge = `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">🟢 Disponible HOY (furgón aún pasa por tu albergue)</span>`;
+            } else if (availToday) {
+              availBadge = `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">🟢 Disponible HOY (hasta ${cut})</span>`;
+            } else if (reason === 'ALREADY_PICKED_UP') {
+              availBadge = `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">📅 Desde MAÑANA (ya recogió hoy en este albergue)</span>`;
+            } else {
+              availBadge = `<span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">📅 Desde MAÑANA (límite ${cut})</span>`;
+            }
             return `
             <div onclick="wizardSelectCompany('${c.id}')" id="compCard_${c.id}" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 hover:border-amber-400 cursor-pointer space-y-2 transition-all">
               <div class="flex justify-between items-center">
@@ -7031,7 +7032,7 @@
               </div>
               <div>${availBadge}</div>
               <div class="flex justify-between text-[11px] text-slate-400 border-t border-slate-800/80 pt-1.5">
-                <span>Tramo: ${c.routeStart ? (c.routeStart + ' ? ' + c.routeEnd) : c.routes}</span>
+                <span>Tramo: ${c.routeStart ? (c.routeStart + ' → ' + c.routeEnd) : c.routes}</span>
                 <span id="compToggleHint_${c.id}" class="text-emerald-400 font-bold">Verificada BD ✓</span>
               </div>
             </div>
@@ -7358,24 +7359,45 @@
       return `${y}-${m}-${day}`;
     }
 
+    function evaluateCourierTodayAvailability(companyObj, originHostelName) {
+      const cut = (companyObj && companyObj.cutoffTime && /^\d{2}:\d{2}$/.test(companyObj.cutoffTime))
+        ? companyObj.cutoffTime
+        : '08:00';
+      const [hh, mm] = cut.split(':').map(n => parseInt(n, 10));
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const beforeCutoff = nowMins < (hh * 60 + mm);
+
+      const origLow = String(originHostelName || '').trim().toLowerCase();
+      const hasPendingAtOrigin = !!(origLow && companyObj && Array.isArray(companyObj.pendingTodayHostels) && companyObj.pendingTodayHostels.includes(origLow));
+      const alreadyPickedUpAtOrigin = !!(origLow && companyObj && Array.isArray(companyObj.pickedUpTodayHostels) && companyObj.pickedUpTodayHostels.includes(origLow));
+
+      // Hybrid rule:
+      // 1. If the courier already has pending bags today at this origin hostel (hasn't picked up yet) -> TODAY allowed!
+      if (hasPendingAtOrigin) {
+        return { cut, availToday: true, reason: 'PENDING_VAN_COMING' };
+      }
+      // 2. If the courier already pressed "Recogida" today at this origin hostel -> TOMORROW only!
+      if (alreadyPickedUpAtOrigin) {
+        return { cut, availToday: false, reason: 'ALREADY_PICKED_UP' };
+      }
+      // 3. Otherwise (no bags yet at this hostel) -> apply courier's configured cutoffTime
+      return { cut, availToday: beforeCutoff, reason: beforeCutoff ? 'BEFORE_CUTOFF' : 'AFTER_CUTOFF' };
+    }
+
     function applyCourierCutoffDateRule(companyObj) {
       const dateInput = document.getElementById('bookingTransportDate');
       const banner = document.getElementById('bookingCutoffBanner');
       if (!dateInput) return;
 
-      const cutoffStr = (companyObj && companyObj.cutoffTime && /^\d{2}:\d{2}$/.test(companyObj.cutoffTime))
-        ? companyObj.cutoffTime
-        : '08:00';
-      const parts = cutoffStr.split(':');
-      const cutoffMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
-      const now = new Date();
-      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const selectedOriginHostel = (document.getElementById('pickupHostelSelect')?.value || '').trim();
+      const { cut: cutoffStr, availToday, reason } = evaluateCourierTodayAvailability(companyObj, selectedOriginHostel);
 
       const todayIso = getLocalIsoDate(0);
       const tomorrowIso = getLocalIsoDate(1);
       const compName = (companyObj && (companyObj.companyName || companyObj.name)) || 'este transportista';
 
-      if (nowMins >= cutoffMins) {
+      if (!availToday) {
         dateInput.min = tomorrowIso;
         if (!dateInput.value || dateInput.value < tomorrowIso) {
           dateInput.value = tomorrowIso;
@@ -7383,7 +7405,11 @@
         const tomLabel = tomorrowIso.split('-').reverse().join('/');
         if (banner) {
           banner.className = 'text-[11px] font-bold leading-snug rounded-lg p-2 bg-amber-100 text-amber-900 border border-amber-300';
-          banner.innerText = `⏰ Son más de las ${cutoffStr}. Con ${compName}, las reservas a partir de esta hora pasan automáticamente para mañana (${tomLabel}) o días posteriores.`;
+          if (reason === 'ALREADY_PICKED_UP') {
+            banner.innerText = `🚚 ${compName} ya ha recogido hoy en este albergue. Tu reserva pasa automáticamente para mañana (${tomLabel}) o días posteriores.`;
+          } else {
+            banner.innerText = `⏰ Son más de las ${cutoffStr}. Con ${compName}, las reservas a partir de esta hora pasan automáticamente para mañana (${tomLabel}) o días posteriores.`;
+          }
         }
       } else {
         dateInput.min = todayIso;
@@ -7392,7 +7418,11 @@
         }
         if (banner) {
           banner.className = 'text-[11px] font-bold leading-snug rounded-lg p-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
-          banner.innerText = `✅ A tiempo para hoy (hora límite de ${compName}: ${cutoffStr}). También puedes elegir un día futuro.`;
+          if (reason === 'PENDING_VAN_COMING') {
+            banner.innerText = `✅ ¡Aún llegas a tiempo hoy! ${compName} tiene recogidas pendientes en este albergue y todavía no ha pasado.`;
+          } else {
+            banner.innerText = `✅ A tiempo para hoy (hora límite de ${compName}: ${cutoffStr}). También puedes elegir un día futuro.`;
+          }
         }
       }
     }
