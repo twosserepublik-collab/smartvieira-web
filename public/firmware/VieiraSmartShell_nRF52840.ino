@@ -41,9 +41,9 @@
 // ====================================================================================
 // 1. PINES FÍSICOS EXACTOS DEL nRF52840 (INDEPENDIENTE DE LA TARJETA EN ARDUINO IDE)
 // ====================================================================================
-#define PIN_RGB_R     NRF_GPIO_PIN_MAP(0, 24)  // 024 -> Resistencia 100Ω -> Rojo
-#define PIN_RGB_G     NRF_GPIO_PIN_MAP(0, 11)  // 011 -> Resistencia 100Ω -> Verde
-#define PIN_RGB_B     NRF_GPIO_PIN_MAP(1, 6)   // 106 -> Resistencia 100Ω -> Azul
+#define PIN_RGB_R     NRF_GPIO_PIN_MAP(0, 11)  // 011 -> Resistencia 100Ω -> Rojo
+#define PIN_RGB_G     NRF_GPIO_PIN_MAP(1, 6)   // 106 -> Resistencia 100Ω -> Verde
+#define PIN_RGB_B     NRF_GPIO_PIN_MAP(0, 24)  // 024 -> Resistencia 100Ω -> Azul
 
 #define PIN_PIEZO_A   NRF_GPIO_PIN_MAP(0, 17)  // 017 -> Disco Piezo patilla 1
 #define PIN_PIEZO_B   NRF_GPIO_PIN_MAP(0, 20)  // 020 -> Disco Piezo patilla 2
