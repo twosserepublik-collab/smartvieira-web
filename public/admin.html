@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0A1128; color: #FFFFFF; }
@@ -122,7 +123,7 @@
     </div>
 
     <!-- TAB NAVIGATION FOR DB TABLES -->
-    <div class="flex space-x-2 border-b border-slate-800 pb-2">
+    <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
       <button onclick="showDbTab('tabPilgrims')" id="btnTabPilgrims" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">
         👤 Peregrinos (& SmartVieira IDs)
       </button>
@@ -132,17 +133,19 @@
       <button onclick="showDbTab('tabReservations')" id="btnTabReservations" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white">
         💳 Reservas y Pagos Stripe
       </button>
-    
-        <button id="btnTabEmergencies" onclick="showDbTab('tabEmergencies')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1">
-          🚨 Alertas Emergencia <span id="emBadge" class="bg-red-500 text-white px-2 rounded-full hidden">0</span>
-        </button>
-        <button id="btnTabTracking" onclick="showDbTab('tabTracking')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1.5 transition-all">
-          🗺️ Mapa GPS Flota <span id="trackingLiveBadge" class="w-2 h-2 rounded-full bg-cyan-400 animate-ping hidden"></span>
-        </button>
-        <button id="btnTabCustomPlaces" onclick="showDbTab('tabCustomPlaces')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1.5 transition-all">
-          📍 Alojamientos Peregrinos <span id="customPlacesBadge" class="bg-amber-500 text-slate-950 font-black px-1.5 py-0.5 text-[10px] rounded-full hidden">0</span>
-        </button>
-</div>
+      <button id="btnTabEmergencies" onclick="showDbTab('tabEmergencies')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1">
+        🚨 Alertas Emergencia <span id="emBadge" class="bg-red-500 text-white px-2 rounded-full hidden">0</span>
+      </button>
+      <button id="btnTabTracking" onclick="showDbTab('tabTracking')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1.5 transition-all">
+        🗺️ Mapa GPS Flota <span id="trackingLiveBadge" class="w-2 h-2 rounded-full bg-cyan-400 animate-ping hidden"></span>
+      </button>
+      <button id="btnTabCustomPlaces" onclick="showDbTab('tabCustomPlaces')" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1.5 transition-all">
+        📍 Alojamientos Peregrinos <span id="customPlacesBadge" class="bg-amber-500 text-slate-950 font-black px-1.5 py-0.5 text-[10px] rounded-full hidden">0</span>
+      </button>
+      <button id="btnTabFactory" onclick="showDbTab('tabFactory')" class="px-4 py-2 rounded-xl bg-slate-900 text-emerald-300 border border-emerald-500/40 font-black text-xs hover:text-white flex items-center gap-1.5 transition-all">
+        🏭 Explotación / Phomemo M110
+      </button>
+    </div>
 
         <!-- TABLE 1: PILGRIMS -->
     <div id="tabPilgrims" class="glass-card rounded-3xl p-6 border border-amber-500/30 space-y-4 shadow-xl">
@@ -504,6 +507,94 @@
       <strong class="text-amber-400 font-bold block text-sm">📁 Ubicación Física del Archivo de Base de Datos:</strong>
       <p class="font-mono text-[11px] text-slate-300">C:\Users\o0o_t\.gemini\antigravity\scratch\vieira-web\database.json</p>
       <p>Este archivo JSON se guarda de forma permanente en el disco duro del servidor y no se elimina al actualizar las APKs ni al reiniciar el sistema.</p>
+    </div>
+
+    <!-- TABLE 7: PANTALLA DE EXPLOTACIÓN Y ETIQUETADO DIRECTO PHOMEMO M110 -->
+    <div id="tabFactory" class="hidden glass-card rounded-3xl p-6 border border-emerald-500/40 space-y-5 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <span class="text-[10px] font-black text-emerald-400 uppercase tracking-widest block">Línea de Producción SmartVieira • 1 a 1</span>
+          <h2 class="text-xl font-black text-white">🏭 Explotación de Conchas &amp; Phomemo M110 (20×30 mm)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Crea el lote, mete o lee el ID por USB, registra en BD e imprime directo en la Phomemo M110 sin archivos .aml ni CMD.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="m110StatusBadge" class="px-3 py-1.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-bold">🔴 Phomemo M110 desconectada</span>
+          <button type="button" onclick="connectPhomemoM110()" id="btnConnectM110" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs shadow-lg transition-all">
+            📡 Conectar M110 (Bluetooth)
+          </button>
+        </div>
+      </div>
+
+      <!-- CONFIGURACIÓN DE LOTE Y AJUSTE DE ROLLO 20x30 -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-900/80 p-4 rounded-2xl border border-slate-800">
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-amber-300 mb-1">📦 Nombre del Lote activo</label>
+          <input type="text" id="factoryBatchInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-bold focus:border-emerald-400 focus:outline-none" placeholder="Ej: Lote 2026-12-19">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">↔️ Alineación en M110</label>
+          <select id="m110AlignSelect" onchange="saveM110Prefs(); renderFactoryLabelPreview();" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:border-emerald-400 focus:outline-none">
+            <option value="left">Izquierda (borde tope M110)</option>
+            <option value="center" selected>Centrado (cabezal 48 mm)</option>
+            <option value="right">Derecha</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">📐 Orientación rollo</label>
+          <select id="m110OrientSelect" onchange="saveM110Prefs(); renderFactoryLabelPreview();" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:border-emerald-400 focus:outline-none">
+            <option value="20x30" selected>20 mm ancho × 30 mm largo</option>
+            <option value="30x20">30 mm ancho × 20 mm largo (girado 90°)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ZONA PRINCIPAL: INPUT 1 A 1 + VISTA PREVIA EN VIVO -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <div class="lg:col-span-2 space-y-4 bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+          <div>
+            <label class="block text-xs font-black text-emerald-300 uppercase tracking-wider mb-1.5">🐚 ID de la Concha (pega, escribe o lee por USB)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="factoryShellIdInput" oninput="renderFactoryLabelPreview()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); factoryRegisterAndPrint(); }" class="flex-1 px-4 py-3.5 rounded-xl bg-slate-950 border-2 border-emerald-500/50 text-base font-mono font-black text-amber-300 uppercase tracking-wider focus:border-emerald-400 focus:outline-none" placeholder="VIEIRA-S3-676C30">
+              <button type="button" onclick="readShellIdFromUsbSerial()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs whitespace-nowrap transition-all" title="Conecta la nRF52840 por USB-C en Chrome/Edge y lee FACTORY_ID automáticamente">
+                🔌 Leer ID por USB
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button type="button" onclick="factoryRegisterAndPrint()" id="btnFactoryRegisterPrint" class="py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-xl transition-all flex items-center justify-center gap-2">
+              <span>✅ Registrar en BD + Imprimir M110</span>
+            </button>
+            <button type="button" onclick="factoryPrintViaWindowsDriver()" class="py-4 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-2">
+              <span>🖨️ Solo Imprimir (USB / Driver Windows)</span>
+            </button>
+          </div>
+
+          <div id="factoryFeedbackBox" class="hidden p-3.5 rounded-xl text-xs font-bold"></div>
+        </div>
+
+        <!-- VISTA PREVIA EXACTA 20x30 mm -->
+        <div class="bg-slate-900/70 p-5 rounded-2xl border border-slate-800 flex flex-col items-center space-y-3">
+          <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Vista Previa Etiqueta 20×30 mm</span>
+          <div class="bg-white p-2 rounded-xl shadow-2xl border-2 border-slate-700">
+            <canvas id="factoryLabelCanvas" width="160" height="240" style="width:160px;height:240px;display:block;image-rendering:pixelated;"></canvas>
+          </div>
+          <p class="text-[10px] text-slate-400 text-center">203 DPI térmico puro (160×240 px). Solo QR arriba + ID abajo.</p>
+        </div>
+      </div>
+
+      <!-- HISTORIAL DE CONCHAS REGISTRADAS EN ESTA SESIÓN -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-white">📋 Conchas procesadas en esta sesión (<span id="factorySessionCount">0</span>)</h3>
+          <button type="button" onclick="factorySessionItems=[]; renderFactorySessionLog();" class="text-[11px] text-slate-400 hover:text-white font-bold">Limpiar historial visual</button>
+        </div>
+        <div id="factorySessionLog" class="space-y-2 max-h-64 overflow-y-auto">
+          <div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center text-xs text-slate-500">
+            Aún no has registrado ninguna concha en esta sesión. Introduce un ID arriba y pulsa <strong>Registrar en BD + Imprimir M110</strong>.
+          </div>
+        </div>
+      </div>
     </div>
 
   </main>
@@ -1317,6 +1408,7 @@
       if(document.getElementById('tabEmergencies')) document.getElementById('tabEmergencies').classList.add('hidden');
       if(document.getElementById('tabTracking')) document.getElementById('tabTracking').classList.add('hidden');
       if(document.getElementById('tabCustomPlaces')) document.getElementById('tabCustomPlaces').classList.add('hidden');
+      if(document.getElementById('tabFactory')) document.getElementById('tabFactory').classList.add('hidden');
 
       document.getElementById(tabId).classList.remove('hidden');
 
@@ -1326,11 +1418,16 @@
       if(document.getElementById('btnTabEmergencies')) document.getElementById('btnTabEmergencies').className = "px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1";
       if(document.getElementById('btnTabTracking')) document.getElementById('btnTabTracking').className = "px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1.5";
       if(document.getElementById('btnTabCustomPlaces')) document.getElementById('btnTabCustomPlaces').className = "px-4 py-2 rounded-xl bg-slate-900 text-slate-400 font-bold text-xs hover:text-white flex items-center gap-1.5";
+      if(document.getElementById('btnTabFactory')) document.getElementById('btnTabFactory').className = "px-4 py-2 rounded-xl bg-slate-900 text-emerald-300 border border-emerald-500/40 font-black text-xs hover:text-white flex items-center gap-1.5";
 
       if (tabId === 'tabPilgrims') document.getElementById('btnTabPilgrims').className = "px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs";
       if (tabId === 'tabCouriers') document.getElementById('btnTabCouriers').className = "px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs";
       if (tabId === 'tabReservations') document.getElementById('btnTabReservations').className = "px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs";
       if (tabId === 'tabEmergencies') document.getElementById('btnTabEmergencies').className = "px-4 py-2 rounded-xl bg-red-500 text-white font-black text-xs flex items-center gap-1";
+      if (tabId === 'tabFactory') {
+        document.getElementById('btnTabFactory').className = "px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs flex items-center gap-1.5";
+        initFactoryTab();
+      }
       if (tabId === 'tabCustomPlaces') {
         document.getElementById('btnTabCustomPlaces').className = "px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center gap-1.5";
         renderCustomPlacesTable();
@@ -1463,6 +1560,450 @@
       if (bounds.length > 0) {
         adminMapInstance.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
       }
+    }
+
+    // =========================================================================
+    // PANTALLA DE EXPLOTACIÓN DE CONCHAS + IMPRESIÓN DIRECTA PHOMEMO M110 (BLE/USB)
+    // =========================================================================
+    let m110BleDevice = null;
+    let m110WriteChar = null;
+    let factorySessionItems = [];
+    let factoryInitialized = false;
+
+    function initFactoryTab() {
+      const batchInput = document.getElementById('factoryBatchInput');
+      if (!factoryInitialized) {
+        factoryInitialized = true;
+        if (batchInput && !batchInput.value) {
+          const savedBatch = localStorage.getItem('sv_factory_batch');
+          batchInput.value = savedBatch || ('Lote ' + new Date().toISOString().slice(0, 10));
+        }
+        const savedAlign = localStorage.getItem('sv_m110_align');
+        const savedOrient = localStorage.getItem('sv_m110_orient');
+        if (savedAlign && document.getElementById('m110AlignSelect')) document.getElementById('m110AlignSelect').value = savedAlign;
+        if (savedOrient && document.getElementById('m110OrientSelect')) document.getElementById('m110OrientSelect').value = savedOrient;
+      }
+      renderFactoryLabelPreview();
+      const idIn = document.getElementById('factoryShellIdInput');
+      if (idIn) setTimeout(() => idIn.focus(), 60);
+    }
+
+    function saveM110Prefs() {
+      const a = document.getElementById('m110AlignSelect')?.value || 'center';
+      const o = document.getElementById('m110OrientSelect')?.value || '20x30';
+      localStorage.setItem('sv_m110_align', a);
+      localStorage.setItem('sv_m110_orient', o);
+    }
+
+    function showFactoryFeedback(msg, isError) {
+      const box = document.getElementById('factoryFeedbackBox');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.className = isError
+        ? 'p-3.5 rounded-xl text-xs font-bold bg-red-500/15 border border-red-500/40 text-red-200'
+        : 'p-3.5 rounded-xl text-xs font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+      box.innerText = msg;
+    }
+
+    function updateM110StatusUI(connected, name) {
+      const badge = document.getElementById('m110StatusBadge');
+      const btn = document.getElementById('btnConnectM110');
+      if (!badge || !btn) return;
+      if (connected) {
+        badge.className = 'px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold';
+        badge.innerText = '🟢 ' + (name || 'Phomemo M110') + ' conectada';
+        btn.innerText = '🔄 Reconectar M110';
+      } else {
+        badge.className = 'px-3 py-1.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-bold';
+        badge.innerText = '🔴 Phomemo M110 desconectada';
+        btn.innerText = '📡 Conectar M110 (Bluetooth)';
+      }
+    }
+
+    async function connectPhomemoM110() {
+      if (!navigator.bluetooth) {
+        showFactoryFeedback('⚠️ Tu navegador no soporta Web Bluetooth. Usa Google Chrome o Microsoft Edge en PC/Android, o imprime por USB con el botón "Solo Imprimir (USB / Driver Windows)".', true);
+        return false;
+      }
+      try {
+        showFactoryFeedback('📡 Buscando Phomemo M110 por Bluetooth...', false);
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [
+            { namePrefix: 'M110' },
+            { namePrefix: 'M120' },
+            { namePrefix: 'M200' },
+            { namePrefix: 'Phomemo' },
+            { services: [0xff00] }
+          ],
+          optionalServices: [0xff00, '0000ff00-0000-1000-8000-00805f9b34fb']
+        });
+
+        device.addEventListener('gattserverdisconnected', () => {
+          m110WriteChar = null;
+          updateM110StatusUI(false);
+        });
+
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(0xff00);
+        m110WriteChar = await service.getCharacteristic(0xff02);
+        m110BleDevice = device;
+        updateM110StatusUI(true, device.name || 'Phomemo M110');
+        showFactoryFeedback('✅ Phomemo M110 conectada por Bluetooth. Ya puedes registrar e imprimir etiquetas 20×30 mm en 1 clic.', false);
+        return true;
+      } catch (err) {
+        showFactoryFeedback('❌ No se pudo conectar a la Phomemo M110: ' + (err.message || err), true);
+        return false;
+      }
+    }
+
+    // Dibuja la etiqueta 20x30 mm exacta a 203 DPI (160x240 px): SOLO QR arriba + ID centrado abajo
+    function renderFactoryLabelToCanvas(canvas, rawId) {
+      const id = String(rawId || 'VIEIRA-S3-000000').trim().toUpperCase();
+      const orient = document.getElementById('m110OrientSelect')?.value || '20x30';
+      const W = (orient === '30x20') ? 240 : 160;
+      const H = (orient === '30x20') ? 160 : 240;
+      canvas.width = W;
+      canvas.height = H;
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      if (typeof qrcode === 'function') {
+        const qr = qrcode(0, 'M');
+        qr.addData(id);
+        qr.make();
+        const count = qr.getModuleCount();
+
+        if (orient === '20x30') {
+          // Vertical 20x30 mm: QR arriba (140x140 px), ID abajo centrado
+          const maxQrPx = 144;
+          const cell = Math.max(2, Math.floor(maxQrPx / count));
+          const qrSize = cell * count;
+          const startX = Math.floor((W - qrSize) / 2);
+          const startY = 14;
+          ctx.fillStyle = '#000000';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
+            }
+          }
+          ctx.fillStyle = '#000000';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const fontSize = id.length <= 14 ? 15 : (id.length <= 18 ? 13 : 11);
+          ctx.font = 'bold ' + fontSize + 'px Consolas, monospace';
+          ctx.fillText(id, W / 2, startY + qrSize + 34);
+        } else {
+          // Horizontal 30x20 mm (girado 90° en rollo): QR izquierda + ID derecha (o arriba/abajo rotado)
+          const maxQrPx = 128;
+          const cell = Math.max(2, Math.floor(maxQrPx / count));
+          const qrSize = cell * count;
+          const startX = 12;
+          const startY = Math.floor((H - qrSize) / 2);
+          ctx.fillStyle = '#000000';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
+            }
+          }
+          ctx.fillStyle = '#000000';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = 'bold 13px Consolas, monospace';
+          const parts = id.match(/^(VIEIRA-[A-Z0-9]+)-([A-Z0-9]+)$/);
+          const tx = startX + qrSize + (W - (startX + qrSize)) / 2;
+          if (parts) {
+            ctx.fillText(parts[1], tx, H / 2 - 14);
+            ctx.font = 'bold 18px Consolas, monospace';
+            ctx.fillText(parts[2], tx, H / 2 + 12);
+          } else {
+            ctx.fillText(id, tx, H / 2);
+          }
+        }
+      }
+    }
+
+    function renderFactoryLabelPreview(customId) {
+      const canvas = document.getElementById('factoryLabelCanvas');
+      if (!canvas) return;
+      const val = customId || document.getElementById('factoryShellIdInput')?.value || 'VIEIRA-S3-676C30';
+      renderFactoryLabelToCanvas(canvas, val);
+    }
+
+    // Convierte el canvas de etiqueta al ancho completo del cabezal M110 (384 px = 48 mm) respetando alineación
+    function buildPhomemoM110Payload(labelCanvas) {
+      const HEAD_W = 384; // 48 mm @ 203 DPI (48 bytes por fila)
+      const H = labelCanvas.height;
+      const align = document.getElementById('m110AlignSelect')?.value || 'center';
+
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = HEAD_W;
+      fullCanvas.height = H;
+      const fctx = fullCanvas.getContext('2d', { willReadFrequently: true });
+      fctx.fillStyle = '#FFFFFF';
+      fctx.fillRect(0, 0, HEAD_W, H);
+
+      let offsetX = 0;
+      if (align === 'center') offsetX = Math.floor((HEAD_W - labelCanvas.width) / 2);
+      else if (align === 'right') offsetX = HEAD_W - labelCanvas.width;
+      else offsetX = 0;
+
+      fctx.drawImage(labelCanvas, offsetX, 0);
+
+      const imgData = fctx.getImageData(0, 0, HEAD_W, H).data;
+      const bytesPerRow = HEAD_W / 8; // 48
+      const raster = new Uint8Array(bytesPerRow * H);
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < HEAD_W; x++) {
+          const idx = (y * HEAD_W + x) * 4;
+          const lum = (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
+          if (lum < 140) {
+            raster[y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
+          }
+        }
+      }
+
+      // Secuencia Phomemo M110: velocidad, densidad alta (15), papel con hueco (gap), GS v 0 raster, avance fin etiqueta
+      const initCmd = new Uint8Array([
+        0x1B, 0x4E, 0x0D, 0x05, // Speed = 5
+        0x1B, 0x4E, 0x04, 0x0F, // Density = 15 (negro nítido para QR)
+        0x1F, 0x11, 0x0A        // Media type = Gap label paper
+      ]);
+      const rasterHeader = new Uint8Array([
+        0x1D, 0x76, 0x30, 0x00,
+        bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
+        H & 0xFF, (H >> 8) & 0xFF
+      ]);
+      const footerCmd = new Uint8Array([
+        0x1F, 0xF0, 0x05, 0x00,
+        0x1F, 0xF0, 0x03, 0x00
+      ]);
+
+      const payload = new Uint8Array(initCmd.length + rasterHeader.length + raster.length + footerCmd.length);
+      let pos = 0;
+      payload.set(initCmd, pos); pos += initCmd.length;
+      payload.set(rasterHeader, pos); pos += rasterHeader.length;
+      payload.set(raster, pos); pos += raster.length;
+      payload.set(footerCmd, pos);
+      return payload;
+    }
+
+    async function sendCanvasToPhomemoM110(canvas) {
+      if (!m110WriteChar) {
+        const ok = await connectPhomemoM110();
+        if (!ok || !m110WriteChar) return false;
+      }
+      const payload = buildPhomemoM110Payload(canvas);
+      const CHUNK = 128;
+      for (let i = 0; i < payload.length; i += CHUNK) {
+        const slice = payload.slice(i, i + CHUNK);
+        if (m110WriteChar.properties && m110WriteChar.properties.writeWithoutResponse) {
+          await m110WriteChar.writeValueWithoutResponse(slice);
+        } else {
+          await m110WriteChar.writeValue(slice);
+        }
+        await new Promise(r => setTimeout(r, 14));
+      }
+      return true;
+    }
+
+    // Impresión alternativa vía driver USB de Windows (sin .aml ni app Labelife)
+    function factoryPrintViaWindowsDriver(customId) {
+      const id = String(customId || document.getElementById('factoryShellIdInput')?.value || '').trim().toUpperCase();
+      if (!id) {
+        showFactoryFeedback('⚠️ Introduce primero un ID de SmartVieira.', true);
+        return;
+      }
+      const canvas = document.getElementById('factoryLabelCanvas');
+      renderFactoryLabelToCanvas(canvas, id);
+      const dataUrl = canvas.toDataURL('image/png');
+      const orient = document.getElementById('m110OrientSelect')?.value || '20x30';
+      const pageW = (orient === '30x20') ? '30mm' : '20mm';
+      const pageH = (orient === '30x20') ? '20mm' : '30mm';
+
+      const win = window.open('', '_blank', 'width=320,height=420');
+      if (!win) {
+        showFactoryFeedback('⚠️ El navegador bloqueó la ventana emergente de impresión. Permite popups para smartvieira.com.', true);
+        return;
+      }
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${id}</title>
+        <style>
+          @page { size: ${pageW} ${pageH}; margin: 0; }
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { width: ${pageW}; height: ${pageH}; display: flex; align-items: center; justify-content: center; background: #fff; }
+          img { width: ${pageW}; height: ${pageH}; display: block; image-rendering: pixelated; }
+        </style>
+      </head><body><img src="${dataUrl}" onload="window.print(); setTimeout(()=>window.close(), 400);"></body></html>`);
+      win.document.close();
+    }
+
+    // Lectura automática de FACTORY_ID por USB-C (Web Serial 115200) desde tu nRF52840
+    async function readShellIdFromUsbSerial() {
+      if (!('serial' in navigator)) {
+        showFactoryFeedback('⚠️ Web Serial solo está disponible en Chrome/Edge de escritorio. Puedes pegar el ID manualmente.', true);
+        return;
+      }
+      let port = null;
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        showFactoryFeedback('🔌 Leyendo ID de la SmartVieira por USB...', false);
+
+        const writer = port.writable.getWriter();
+        await writer.write(new TextEncoder().encode('A\n'));
+        writer.releaseLock();
+
+        const reader = port.readable.getReader();
+        const decoder = new TextDecoder();
+        let acc = '';
+        const deadline = Date.now() + 2500;
+        let foundId = '';
+
+        while (Date.now() < deadline) {
+          const { value, done } = await Promise.race([
+            reader.read(),
+            new Promise(res => setTimeout(() => res({ value: null, done: true }), 600))
+          ]);
+          if (value) {
+            acc += decoder.decode(value, { stream: true });
+            const m = acc.match(/FACTORY_ID:\s*(VIEIRA-[A-Z0-9-]+)/i);
+            if (m) {
+              foundId = m[1].trim().toUpperCase();
+              break;
+            }
+          }
+          if (done) break;
+        }
+        try { await reader.cancel(); } catch (e) {}
+        reader.releaseLock();
+        await port.close();
+
+        if (foundId) {
+          const idIn = document.getElementById('factoryShellIdInput');
+          if (idIn) idIn.value = foundId;
+          renderFactoryLabelPreview(foundId);
+          showFactoryFeedback('✅ ID leído por USB: ' + foundId + ' — Pulsa "Registrar en BD + Imprimir M110" o Enter.', false);
+        } else {
+          showFactoryFeedback('⚠️ No se recibió FACTORY_ID por USB. Comprueba que la placa tiene el firmware cargado y vuelve a intentarlo.', true);
+        }
+      } catch (err) {
+        if (port) { try { await port.close(); } catch (e) {} }
+        showFactoryFeedback('⚠️ Lectura USB cancelada o error: ' + (err.message || err), true);
+      }
+    }
+
+    // FLUJO PRINCIPAL 1 A 1: Alta en BD + Impresión directa en Phomemo M110
+    async function factoryRegisterAndPrint() {
+      const idInput = document.getElementById('factoryShellIdInput');
+      const batchInput = document.getElementById('factoryBatchInput');
+      const btn = document.getElementById('btnFactoryRegisterPrint');
+      const shellId = String(idInput?.value || '').trim().toUpperCase();
+      const batch = String(batchInput?.value || ('Lote ' + new Date().toISOString().slice(0, 10))).trim();
+
+      if (!shellId || shellId.length < 4) {
+        showFactoryFeedback('⚠️ Introduce un ID válido de SmartVieira (ej. VIEIRA-S3-676C30).', true);
+        if (idInput) idInput.focus();
+        return;
+      }
+
+      localStorage.setItem('sv_factory_batch', batch);
+      if (btn) btn.disabled = true;
+
+      try {
+        // 1. Guardar en Base de Datos central
+        showFactoryFeedback('📡 Guardando ' + shellId + ' en la Base de Datos (' + batch + ')...', false);
+        const res = await fetch('/api/admin/shells/add', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + adminToken,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ids: [shellId], batch })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          throw new Error(data.message || 'Error guardando en BD');
+        }
+
+        // 2. Renderizar etiqueta 20x30 mm en canvas
+        const canvas = document.getElementById('factoryLabelCanvas');
+        renderFactoryLabelToCanvas(canvas, shellId);
+
+        // 3. Imprimir directo en Phomemo M110 por Bluetooth (si conectada) o avisar
+        let printNote = 'Guardada en BD';
+        if (m110WriteChar) {
+          showFactoryFeedback('🖨️ Enviando etiqueta 20×30 mm a Phomemo M110...', false);
+          await sendCanvasToPhomemoM110(canvas);
+          printNote = 'BD ✅ + Impresa en M110 ✅';
+          showFactoryFeedback('🎉 ' + shellId + ' registrada en "' + batch + '" e impresa en Phomemo M110. ¡Lista para la siguiente!', false);
+        } else {
+          printNote = 'BD ✅ (M110 desconectada)';
+          showFactoryFeedback('✅ ' + shellId + ' guardada en BD. Conecta la M110 arriba para impresión Bluetooth automática o pulsa "Solo Imprimir (USB / Driver Windows)".', false);
+        }
+
+        // 4. Añadir al historial de sesión y limpiar input para la siguiente concha
+        factorySessionItems.unshift({
+          id: shellId,
+          batch,
+          time: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          note: printNote
+        });
+        renderFactorySessionLog();
+
+        if (idInput) {
+          idInput.value = '';
+          idInput.focus();
+        }
+        if (typeof fetchDatabaseData === 'function') fetchDatabaseData();
+      } catch (err) {
+        showFactoryFeedback('❌ Error: ' + (err.message || err), true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function factoryReprintId(shellId) {
+      const canvas = document.getElementById('factoryLabelCanvas');
+      renderFactoryLabelToCanvas(canvas, shellId);
+      if (m110WriteChar) {
+        try {
+          showFactoryFeedback('🔁 Reimprimiendo ' + shellId + ' en Phomemo M110...', false);
+          await sendCanvasToPhomemoM110(canvas);
+          showFactoryFeedback('✅ ' + shellId + ' reimpresa en Phomemo M110.', false);
+        } catch (err) {
+          showFactoryFeedback('❌ Error al reimprimir: ' + (err.message || err), true);
+        }
+      } else {
+        factoryPrintViaWindowsDriver(shellId);
+      }
+    }
+
+    function renderFactorySessionLog() {
+      const box = document.getElementById('factorySessionLog');
+      const cnt = document.getElementById('factorySessionCount');
+      if (cnt) cnt.innerText = String(factorySessionItems.length);
+      if (!box) return;
+      if (factorySessionItems.length === 0) {
+        box.innerHTML = `<div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center text-xs text-slate-500">Aún no has registrado ninguna concha en esta sesión.</div>`;
+        return;
+      }
+      box.innerHTML = factorySessionItems.map(it => `
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="font-mono font-black text-amber-300 text-xs">${it.id}</span>
+            <span class="text-[11px] text-slate-400">${it.batch}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">${it.note}</span>
+            <span class="text-[10px] text-slate-500">${it.time}</span>
+          </div>
+          <button type="button" onclick="factoryReprintId('${it.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold border border-slate-700">
+            🔁 Reimprimir
+          </button>
+        </div>
+      `).join('');
     }
   </script>
 
