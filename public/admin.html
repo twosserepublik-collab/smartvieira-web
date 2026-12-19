@@ -18,9 +18,44 @@
     th { background: rgba(15, 23, 42, 0.9); padding: 12px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #F59E0B; border-bottom: 1px solid rgba(229, 169, 60, 0.3); }
     td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
     tr:hover { background: rgba(255, 255, 255, 0.03); }
+    #factoryPrintArea { display: none; }
+    @media print {
+      @page { size: 20mm 30mm; margin: 0; }
+      html, body {
+        width: 20mm !important;
+        height: 30mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: hidden !important;
+      }
+      body > *:not(#factoryPrintArea) { display: none !important; }
+      #factoryPrintArea {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 20mm !important;
+        height: 30mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+      #factoryPrintArea.orient-30x20 {
+        width: 30mm !important;
+        height: 20mm !important;
+      }
+      #factoryPrintImg {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+        display: block !important;
+        image-rendering: pixelated;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-8 space-y-6">
+  <div id="factoryPrintArea"><img id="factoryPrintImg" alt="SmartVieira Sticker 20x30"></div>
 
   <div id="adminLoginOverlay" class="fixed inset-0 z-50 bg-[#0A1128] flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl p-8 max-w-sm w-full space-y-6 border border-cyan-500/30 shadow-2xl">
@@ -1811,7 +1846,7 @@
       return true;
     }
 
-    // Impresión alternativa vía driver USB de Windows (sin .aml ni app Labelife)
+    // Impresión directa vía driver USB de Windows (sin popups bloqueados, sin .aml ni app Labelife)
     function factoryPrintViaWindowsDriver(customId) {
       const id = String(customId || document.getElementById('factoryShellIdInput')?.value || '').trim().toUpperCase();
       if (!id) {
@@ -1822,23 +1857,17 @@
       renderFactoryLabelToCanvas(canvas, id);
       const dataUrl = canvas.toDataURL('image/png');
       const orient = document.getElementById('m110OrientSelect')?.value || '20x30';
-      const pageW = (orient === '30x20') ? '30mm' : '20mm';
-      const pageH = (orient === '30x20') ? '20mm' : '30mm';
+      const area = document.getElementById('factoryPrintArea');
+      const img = document.getElementById('factoryPrintImg');
+      if (!area || !img) return;
 
-      const win = window.open('', '_blank', 'width=320,height=420');
-      if (!win) {
-        showFactoryFeedback('⚠️ El navegador bloqueó la ventana emergente de impresión. Permite popups para smartvieira.com.', true);
-        return;
-      }
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${id}</title>
-        <style>
-          @page { size: ${pageW} ${pageH}; margin: 0; }
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { width: ${pageW}; height: ${pageH}; display: flex; align-items: center; justify-content: center; background: #fff; }
-          img { width: ${pageW}; height: ${pageH}; display: block; image-rendering: pixelated; }
-        </style>
-      </head><body><img src="${dataUrl}" onload="window.print(); setTimeout(()=>window.close(), 400);"></body></html>`);
-      win.document.close();
+      if (orient === '30x20') area.classList.add('orient-30x20');
+      else area.classList.remove('orient-30x20');
+
+      img.src = dataUrl;
+      setTimeout(() => {
+        window.print();
+      }, 80);
     }
 
     // Lectura automática de FACTORY_ID por USB-C (Web Serial 115200) desde tu nRF52840
@@ -1933,16 +1962,17 @@
         const canvas = document.getElementById('factoryLabelCanvas');
         renderFactoryLabelToCanvas(canvas, shellId);
 
-        // 3. Imprimir directo en Phomemo M110 por Bluetooth (si conectada) o avisar
+        // 3. Imprimir directo en Phomemo M110 (Bluetooth si conectada, o USB / Driver Windows automático!)
         let printNote = 'Guardada en BD';
         if (m110WriteChar) {
-          showFactoryFeedback('🖨️ Enviando etiqueta 20×30 mm a Phomemo M110...', false);
+          showFactoryFeedback('🖨️ Enviando etiqueta 20×30 mm a Phomemo M110 por Bluetooth...', false);
           await sendCanvasToPhomemoM110(canvas);
-          printNote = 'BD ✅ + Impresa en M110 ✅';
+          printNote = 'BD ✅ + M110 Bluetooth ✅';
           showFactoryFeedback('🎉 ' + shellId + ' registrada en "' + batch + '" e impresa en Phomemo M110. ¡Lista para la siguiente!', false);
         } else {
-          printNote = 'BD ✅ (M110 desconectada)';
-          showFactoryFeedback('✅ ' + shellId + ' guardada en BD. Conecta la M110 arriba para impresión Bluetooth automática o pulsa "Solo Imprimir (USB / Driver Windows)".', false);
+          printNote = 'BD ✅ + Impresión USB 🖨️';
+          showFactoryFeedback('✅ ' + shellId + ' guardada en "' + batch + '". Abriendo impresión directa 20×30 mm para tu Phomemo M110 por USB...', false);
+          factoryPrintViaWindowsDriver(shellId);
         }
 
         // 4. Añadir al historial de sesión y limpiar input para la siguiente concha
