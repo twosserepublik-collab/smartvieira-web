@@ -1656,73 +1656,67 @@
       }
     }
 
-    // Dibuja la etiqueta 20x30 mm exacta a 203 DPI (160x240 px): SOLO QR arriba + ID centrado abajo
+    // Dibuja la etiqueta 20x30 mm exacta a 203 DPI (QR arriba + ID centrado debajo).
+    // Si el rollo de la M110 es 30mm ancho x 20mm alto ('30x20'), rota 90° todo el conjunto
+    // para que salga en 1 sola pegatina y al ponerla vertical en la vieira quede QR arriba + ID debajo derecho!
     function renderFactoryLabelToCanvas(canvas, rawId) {
       const id = String(rawId || 'VIEIRA-S3-000000').trim().toUpperCase();
-      const orient = document.getElementById('m110OrientSelect')?.value || '20x30';
-      const W = (orient === '30x20') ? 240 : 160;
-      const H = (orient === '30x20') ? 160 : 240;
-      canvas.width = W;
-      canvas.height = H;
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
+      const orient = document.getElementById('m110OrientSelect')?.value || '30x20';
 
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, W, H);
+      // 1. Siempre maquetamos primero en vertical 20x30 mm (160x240 px): QR arriba + ID centrado debajo
+      const VW = 160, VH = 240;
+      const vCanvas = document.createElement('canvas');
+      vCanvas.width = VW;
+      vCanvas.height = VH;
+      const vctx = vCanvas.getContext('2d', { willReadFrequently: true });
+      vctx.fillStyle = '#FFFFFF';
+      vctx.fillRect(0, 0, VW, VH);
 
       if (typeof qrcode === 'function') {
         const qr = qrcode(0, 'M');
         qr.addData(id);
         qr.make();
         const count = qr.getModuleCount();
-
-        if (orient === '20x30') {
-          // Vertical 20x30 mm: QR arriba (140x140 px), ID abajo centrado
-          const maxQrPx = 144;
-          const cell = Math.max(2, Math.floor(maxQrPx / count));
-          const qrSize = cell * count;
-          const startX = Math.floor((W - qrSize) / 2);
-          const startY = 14;
-          ctx.fillStyle = '#000000';
-          for (let r = 0; r < count; r++) {
-            for (let c = 0; c < count; c++) {
-              if (qr.isDark(r, c)) ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
-            }
-          }
-          ctx.fillStyle = '#000000';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          const fontSize = id.length <= 14 ? 15 : (id.length <= 18 ? 13 : 11);
-          ctx.font = 'bold ' + fontSize + 'px Consolas, monospace';
-          ctx.fillText(id, W / 2, startY + qrSize + 34);
-        } else {
-          // Horizontal 30x20 mm (girado 90° en rollo): QR izquierda + ID derecha (o arriba/abajo rotado)
-          const maxQrPx = 128;
-          const cell = Math.max(2, Math.floor(maxQrPx / count));
-          const qrSize = cell * count;
-          const startX = 12;
-          const startY = Math.floor((H - qrSize) / 2);
-          ctx.fillStyle = '#000000';
-          for (let r = 0; r < count; r++) {
-            for (let c = 0; c < count; c++) {
-              if (qr.isDark(r, c)) ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
-            }
-          }
-          ctx.fillStyle = '#000000';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = 'bold 13px Consolas, monospace';
-          const parts = id.match(/^(VIEIRA-[A-Z0-9]+)-([A-Z0-9]+)$/);
-          const tx = startX + qrSize + (W - (startX + qrSize)) / 2;
-          if (parts) {
-            ctx.fillText(parts[1], tx, H / 2 - 14);
-            ctx.font = 'bold 18px Consolas, monospace';
-            ctx.fillText(parts[2], tx, H / 2 + 12);
-          } else {
-            ctx.fillText(id, tx, H / 2);
+        const maxQrPx = 144;
+        const cell = Math.max(2, Math.floor(maxQrPx / count));
+        const qrSize = cell * count;
+        const startX = Math.floor((VW - qrSize) / 2);
+        const startY = 14;
+        vctx.fillStyle = '#000000';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) vctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
           }
         }
+        vctx.fillStyle = '#000000';
+        vctx.textAlign = 'center';
+        vctx.textBaseline = 'middle';
+        const fontSize = id.length <= 14 ? 15 : (id.length <= 18 ? 13 : 11);
+        vctx.font = 'bold ' + fontSize + 'px Consolas, monospace';
+        vctx.fillText(id, VW / 2, startY + qrSize + 36);
+      }
+
+      // 2. Volcar al canvas destino (recto en 20x30 o girado 90° en 30x20)
+      if (orient === '30x20') {
+        canvas.width = 240;
+        canvas.height = 160;
+        canvas.style.width = '240px';
+        canvas.style.height = '160px';
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 240, 160);
+        ctx.save();
+        ctx.translate(240, 0);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(vCanvas, 0, 0);
+        ctx.restore();
+      } else {
+        canvas.width = VW;
+        canvas.height = VH;
+        canvas.style.width = VW + 'px';
+        canvas.style.height = VH + 'px';
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(vCanvas, 0, 0);
       }
     }
 
