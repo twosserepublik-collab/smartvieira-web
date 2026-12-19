@@ -18,44 +18,9 @@
     th { background: rgba(15, 23, 42, 0.9); padding: 12px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #F59E0B; border-bottom: 1px solid rgba(229, 169, 60, 0.3); }
     td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
     tr:hover { background: rgba(255, 255, 255, 0.03); }
-    #factoryPrintArea { display: none; }
-    @media print {
-      @page { size: 20mm 30mm; margin: 0; }
-      html, body {
-        width: 20mm !important;
-        height: 30mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #FFFFFF !important;
-        overflow: hidden !important;
-      }
-      body > *:not(#factoryPrintArea) { display: none !important; }
-      #factoryPrintArea {
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        width: 20mm !important;
-        height: 30mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #FFFFFF !important;
-      }
-      #factoryPrintArea.orient-30x20 {
-        width: 30mm !important;
-        height: 20mm !important;
-      }
-      #factoryPrintImg {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: contain !important;
-        display: block !important;
-        image-rendering: pixelated;
-      }
-    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-8 space-y-6">
-  <div id="factoryPrintArea"><img id="factoryPrintImg" alt="SmartVieira Sticker 20x30"></div>
 
   <div id="adminLoginOverlay" class="fixed inset-0 z-50 bg-[#0A1128] flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl p-8 max-w-sm w-full space-y-6 border border-cyan-500/30 shadow-2xl">
@@ -1846,7 +1811,7 @@
       return true;
     }
 
-    // Impresión directa vía driver USB de Windows (sin popups bloqueados, sin .aml ni app Labelife)
+    // Impresión instantánea vía iframe oculto limpio (sin Tailwind, sin Leaflet, sin colgar Edge/Chrome!)
     function factoryPrintViaWindowsDriver(customId) {
       const id = String(customId || document.getElementById('factoryShellIdInput')?.value || '').trim().toUpperCase();
       if (!id) {
@@ -1857,17 +1822,42 @@
       renderFactoryLabelToCanvas(canvas, id);
       const dataUrl = canvas.toDataURL('image/png');
       const orient = document.getElementById('m110OrientSelect')?.value || '20x30';
-      const area = document.getElementById('factoryPrintArea');
-      const img = document.getElementById('factoryPrintImg');
-      if (!area || !img) return;
+      const pageW = (orient === '30x20') ? '30mm' : '20mm';
+      const pageH = (orient === '30x20') ? '20mm' : '30mm';
 
-      if (orient === '30x20') area.classList.add('orient-30x20');
-      else area.classList.remove('orient-30x20');
+      let iframe = document.getElementById('factoryCleanPrintFrame');
+      if (iframe) iframe.remove();
+      iframe = document.createElement('iframe');
+      iframe.id = 'factoryCleanPrintFrame';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '1px';
+      iframe.style.height = '1px';
+      iframe.style.border = '0';
+      iframe.style.opacity = '0';
+      iframe.style.pointerEvents = 'none';
+      document.body.appendChild(iframe);
 
-      img.src = dataUrl;
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${id}</title>
+        <style>
+          @page { size: ${pageW} ${pageH}; margin: 0; }
+          html, body { width: ${pageW}; height: ${pageH}; margin: 0; padding: 0; background: #fff; overflow: hidden; }
+          img { width: ${pageW}; height: ${pageH}; display: block; image-rendering: pixelated; }
+        </style>
+      </head><body><img src="${dataUrl}"></body></html>`);
+      doc.close();
+
       setTimeout(() => {
-        window.print();
-      }, 80);
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (e) {
+          showFactoryFeedback('❌ Error al abrir impresión: ' + e.message, true);
+        }
+      }, 150);
     }
 
     // Lectura automática de FACTORY_ID por USB-C (Web Serial 115200) desde tu nRF52840
@@ -1988,7 +1978,6 @@
           idInput.value = '';
           idInput.focus();
         }
-        if (typeof fetchDatabaseData === 'function') fetchDatabaseData();
       } catch (err) {
         showFactoryFeedback('❌ Error: ' + (err.message || err), true);
       } finally {
