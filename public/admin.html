@@ -1691,9 +1691,9 @@
         vctx.fillStyle = '#000000';
         vctx.textAlign = 'center';
         vctx.textBaseline = 'middle';
-        const fontSize = id.length <= 14 ? 20 : (id.length <= 18 ? 17 : 14);
-        vctx.font = '900 ' + fontSize + 'px Arial, Helvetica, sans-serif';
-        vctx.fillText(id, VW / 2, startY + qrSize + 40, VW - 6);
+        const fontSize = id.length <= 14 ? 17 : (id.length <= 18 ? 15 : 13);
+        vctx.font = fontSize + 'px Verdana, Arial, sans-serif';
+        vctx.fillText(id, VW / 2, startY + qrSize + 40, VW - 8);
       }
 
       // 2. Volcar al canvas destino (recto en 20x30 o girado 90° en 30x20)
