@@ -163,8 +163,10 @@ void setLEDColor(uint8_t r, uint8_t g, uint8_t b) {
 }
 
 // ====================================================================================
-// 5. PIEZO PUSH-PULL DIFERENCIAL (P0.17 / P0.20, HIGH-DRIVE = 6 Vpp = MÁXIMO VOLUMEN)
+// 5. PIEZO PUSH-PULL HARDWARE (NRF_PWM1 EN ANTIFASE = 6 Vpp, CERO JITTER BLE, MÁXIMO VOLUMEN)
 // ====================================================================================
+static uint16_t piezoPwmSeq[4] = {0, 0, 0, 0};
+
 void initPiezoHardware() {
   nrf_gpio_cfg(PIN_PIEZO_A, NRF_GPIO_PIN_DIR_OUTPUT, NRF_GPIO_PIN_INPUT_DISCONNECT,
                NRF_GPIO_PIN_NOPULL, NRF_GPIO_PIN_H0H1, NRF_GPIO_PIN_NOSENSE);
@@ -174,55 +176,93 @@ void initPiezoHardware() {
   nrf_gpio_pin_clear(PIN_PIEZO_B);
 }
 
-// Emite un tono push-pull puro en frecuencia resonante del piezo de 12mm (~3.5 - 4.5 kHz)
-void piezoTonePushPull(uint16_t freqHz, uint16_t durationMs) {
-  if (freqHz < 500 || durationMs == 0) return;
-  uint32_t halfPeriodUs = 500000UL / freqHz;
-  uint32_t cycles = ((uint32_t)durationMs * (uint32_t)freqHz) / 1000UL;
-
-  for (uint32_t i = 0; i < cycles; i++) {
-    NRF_P0->OUTSET = (1UL << 17);
-    NRF_P0->OUTCLR = (1UL << 20);
-    delayMicroseconds(halfPeriodUs);
-
-    NRF_P0->OUTCLR = (1UL << 17);
-    NRF_P0->OUTSET = (1UL << 20);
-    delayMicroseconds(halfPeriodUs);
-  }
-  // Reposo: ambos pines a LOW (0 µA)
-  NRF_P0->OUTCLR = (1UL << 17) | (1UL << 20);
+void piezoStop() {
+  NRF_PWM1->TASKS_STOP = 1;
+  delayMicroseconds(50);
+  NRF_PWM1->ENABLE = 0;
+  nrf_gpio_pin_clear(PIN_PIEZO_A);
+  nrf_gpio_pin_clear(PIN_PIEZO_B);
 }
 
-// Barrido ascendente ultra-llamativo (chirp estilo localizador profesional)
-void piezoSweepPushPull(uint16_t startHz, uint16_t endHz, uint16_t durationMs) {
-  const uint8_t steps = 12;
+// Emite un tono push-pull 100% por hardware (NRF_PWM1 a 1 MHz) en antifase perfecta:
+// PIN_PIEZO_A y PIN_PIEZO_B oscilan opuestos al 50% duty -> 6 Vpp limpios sin jitter de BLE!
+void piezoTonePushPull(uint16_t freqHz, uint16_t durationMs) {
+  if (freqHz < 500 || durationMs == 0) return;
+
+  uint16_t top = (uint16_t)(1000000UL / freqHz); // Reloj PWM1 = 1 MHz (DIV_16)
+  if (top < 40) top = 40;
+  uint16_t half = top / 2;
+
+  // Canal 0: polaridad normal (falling at half); Canal 1: polaridad invertida (rising at half -> antifase!)
+  piezoPwmSeq[0] = half;
+  piezoPwmSeq[1] = (uint16_t)(half | 0x8000);
+  piezoPwmSeq[2] = 0;
+  piezoPwmSeq[3] = 0;
+
+  NRF_PWM1->PSEL.OUT[0] = PIN_PIEZO_A;
+  NRF_PWM1->PSEL.OUT[1] = PIN_PIEZO_B;
+  NRF_PWM1->PSEL.OUT[2] = 0xFFFFFFFF;
+  NRF_PWM1->PSEL.OUT[3] = 0xFFFFFFFF;
+
+  NRF_PWM1->MODE       = PWM_MODE_UPDOWN_Up;
+  NRF_PWM1->PRESCALER  = PWM_PRESCALER_PRESCALER_DIV_16; // 1 MHz
+  NRF_PWM1->COUNTERTOP = top;
+  NRF_PWM1->LOOP       = 0;
+  NRF_PWM1->DECODER    = (PWM_DECODER_LOAD_Individual << PWM_DECODER_LOAD_Pos) |
+                         (PWM_DECODER_MODE_RefreshCount << PWM_DECODER_MODE_Pos);
+  NRF_PWM1->ENABLE     = 1;
+
+  NRF_PWM1->SEQ[0].PTR      = (uint32_t)piezoPwmSeq;
+  NRF_PWM1->SEQ[0].CNT      = 4;
+  NRF_PWM1->SEQ[0].REFRESH  = 0;
+  NRF_PWM1->SEQ[0].ENDDELAY = 0;
+  NRF_PWM1->TASKS_SEQSTART[0] = 1;
+
+  delay(durationMs);
+  piezoStop();
+}
+
+// Barrido continuo rápido (sirena / grillo) que barre TODA la banda resonante del piezo de 12mm
+void piezoSweepPushPull(uint16_t startHz, uint16_t endHz, uint16_t durationMs, uint8_t steps = 14) {
   uint16_t stepMs = durationMs / steps;
-  if (stepMs < 4) stepMs = 4;
+  if (stepMs < 6) stepMs = 6;
   for (uint8_t s = 0; s < steps; s++) {
-    uint16_t f = startHz + (int32_t)(endHz - startHz) * s / (steps - 1);
+    uint16_t f = (uint16_t)(startHz + ((int32_t)(endHz - startHz) * s) / (steps - 1));
     piezoTonePushPull(f, stepMs);
   }
 }
 
-// Sonido 1: Localización Peregrino (melodía ascendente 3 notas muy clara y llamativa)
+// SONIDO 1 (PEREGRINO - LOCALIZADOR RADAR CRISTALINO TIPO AIRTAG)
 void playPilgrimFindSound() {
-  piezoTonePushPull(3400, 75);
-  delay(35);
-  piezoTonePushPull(3950, 75);
-  delay(35);
-  piezoTonePushPull(4400, 140);
+  // Arpegio agudo súper limpio + barrido final ascendente
+  piezoTonePushPull(2800, 75);
+  delay(25);
+  piezoTonePushPull(3500, 75);
+  delay(25);
+  piezoTonePushPull(4200, 85);
+  delay(25);
+  piezoSweepPushPull(3400, 4800, 140, 10);
 }
 
-// Sonido 2: Alerta Repartidor Recogida/Entrega (doble pitido agudo resonante penetrante)
+// SONIDO 2 (REPARTIDOR - ALARMA "LOCA" IMPOSIBLE DE IGNORAR EN ALBERGUE CON RUIDO)
+// Trino sirena rápido (2800 <-> 4500 Hz) + triple BIP-BIP-BIP agudo penetrante!
 void playCourierAlertSound() {
-  piezoSweepPushPull(3500, 4300, 95);
-  delay(55);
-  piezoTonePushPull(4200, 120);
+  // 1. Trino sirena/grillo ultra-llamativo (golpea el pico resonante de CUALQUIER piezo de 12mm)
+  for (uint8_t i = 0; i < 4; i++) {
+    piezoTonePushPull(3100, 40);
+    piezoTonePushPull(4450, 45);
+  }
+  delay(45);
+  // 2. Triple BIP-BIP-BIP staccato muy agudo tipo radar/alarma
+  for (uint8_t k = 0; k < 3; k++) {
+    piezoTonePushPull(4150, 65);
+    delay(45);
+  }
 }
 
-// Sonido corto de confirmación de encendido / conexión
+// Sonido corto y claro de confirmación al encender
 void playShortPing() {
-  piezoTonePushPull(4000, 55);
+  piezoSweepPushPull(3000, 4400, 90, 8);
 }
 
 // ====================================================================================
