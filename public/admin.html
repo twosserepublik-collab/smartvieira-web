@@ -1844,8 +1844,25 @@
       doc.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${id}</title>
         <style>
           @page { size: ${pageW} ${pageH}; margin: 0; }
-          html, body { width: ${pageW}; height: ${pageH}; margin: 0; padding: 0; background: #fff; overflow: hidden; }
-          img { width: ${pageW}; height: ${pageH}; display: block; image-rendering: pixelated; }
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          html, body {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          img {
+            max-width: 94vw;
+            max-height: 94vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            image-rendering: pixelated;
+          }
         </style>
       </head><body><img src="${dataUrl}"></body></html>`);
       doc.close();
