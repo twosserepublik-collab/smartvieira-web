@@ -1677,11 +1677,11 @@
         qr.addData(id);
         qr.make();
         const count = qr.getModuleCount();
-        const maxQrPx = 154;
+        const maxQrPx = 144;
         const cell = Math.max(2, Math.floor(maxQrPx / count));
         const qrSize = cell * count;
         const startX = Math.floor((VW - qrSize) / 2);
-        const startY = 8;
+        const startY = 14;
         vctx.fillStyle = '#000000';
         for (let r = 0; r < count; r++) {
           for (let c = 0; c < count; c++) {
@@ -1833,8 +1833,8 @@
       iframe.style.pointerEvents = 'none';
       document.body.appendChild(iframe);
 
-      const imgW = (orient === '30x20') ? '29mm' : '19mm';
-      const imgH = (orient === '30x20') ? '19mm' : '29mm';
+      const imgW = (orient === '30x20') ? '28mm' : '18mm';
+      const imgH = (orient === '30x20') ? '18mm' : '27mm';
       const doc = iframe.contentWindow.document;
       doc.open();
       doc.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${id}</title>
@@ -1850,7 +1850,7 @@
           img {
             width: ${imgW};
             height: ${imgH};
-            margin: 0.5mm;
+            margin: 1mm;
             display: block;
             image-rendering: pixelated;
           }
