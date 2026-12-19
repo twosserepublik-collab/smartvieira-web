@@ -1839,6 +1839,8 @@
       iframe.style.pointerEvents = 'none';
       document.body.appendChild(iframe);
 
+      const imgW = (orient === '30x20') ? '28mm' : '18mm';
+      const imgH = (orient === '30x20') ? '18mm' : '27mm';
       const doc = iframe.contentWindow.document;
       doc.open();
       doc.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${id}</title>
@@ -1846,20 +1848,15 @@
           @page { size: ${pageW} ${pageH}; margin: 0; }
           * { box-sizing: border-box; margin: 0; padding: 0; }
           html, body {
-            width: 100%;
-            height: 100%;
+            width: ${pageW};
+            height: ${pageH};
             background: #fff;
             overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
           }
           img {
-            max-width: 94vw;
-            max-height: 94vh;
-            width: auto;
-            height: auto;
-            object-fit: contain;
+            width: ${imgW};
+            height: ${imgH};
+            margin: 1mm;
             display: block;
             image-rendering: pixelated;
           }
