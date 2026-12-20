@@ -2488,6 +2488,428 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // =========================================================================
+  // RADAR PEREGRINO ("CONOCE GENTE") — PRIVACY-FIRST NEARBY RADAR & CHAT API
+  // =========================================================================
+  const RADAR_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours active window (no stale ghosts)
+
+  function ensureRadarCollections(db) {
+    if (!Array.isArray(db.radarProfiles)) db.radarProfiles = [];
+    if (!Array.isArray(db.radarRequests)) db.radarRequests = [];
+    if (!Array.isArray(db.radarMessages)) db.radarMessages = [];
+    if (!Array.isArray(db.radarBlocks)) db.radarBlocks = [];
+    if (!Array.isArray(db.radarReports)) db.radarReports = [];
+  }
+
+  function makeOpaqueRadarId(email) {
+    return 'rad_' + crypto.createHash('sha256').update('sv_radar_' + String(email || '').trim().toLowerCase()).digest('hex').slice(0, 12);
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = d => (d * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // Strictly fuzzy distance bands — NEVER expose exact coordinates or direction!
+  function fuzzyDistanceInfo(km) {
+    if (km < 0.2) return { label: '< 200 m', ring: 1 };
+    if (km < 0.5) return { label: '< 500 m', ring: 1 };
+    if (km < 1.2) return { label: '~1 km', ring: 2 };
+    if (km < 2.5) return { label: '~2 km', ring: 2 };
+    if (km < 5.5) return { label: '~5 km', ring: 3 };
+    if (km < 12)  return { label: '~10 km', ring: 3 };
+    return { label: '~15 km', ring: 3 };
+  }
+
+  function pairAngleDeg(idA, idB) {
+    const pair = [String(idA), String(idB)].sort().join('|');
+    const hex = crypto.createHash('md5').update(pair).digest('hex').slice(0, 4);
+    return parseInt(hex, 16) % 360;
+  }
+
+  function isBlockedBetween(db, idA, idB) {
+    return (db.radarBlocks || []).some(b =>
+      (b.blockerId === idA && b.blockedId === idB) ||
+      (b.blockerId === idB && b.blockedId === idA)
+    );
+  }
+
+  // 1. Save / Update Radar Profile & Visibility + Location
+  if (reqPath === '/api/radar/profile' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!email) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'Email requerido' }));
+      }
+      const db = loadDb();
+      ensureRadarCollections(db);
+      const pilgrim = (db.pilgrims || []).find(p => String(p.email || '').trim().toLowerCase() === email);
+      const radarId = makeOpaqueRadarId(email);
+      let prof = db.radarProfiles.find(p => p.radarId === radarId);
+      const hasPhysicalShell = !!(pilgrim && pilgrim.deviceId && !String(pilgrim.deviceId).toUpperCase().includes('DEMO'));
+      const cleanName = String(body.displayName || (pilgrim ? pilgrim.firstName : '') || 'Peregrino').trim().slice(0, 32);
+      const cleanBio = String(body.bio || '').trim().slice(0, 220);
+      const cleanRoute = String(body.route || 'Camino Francés').trim().slice(0, 48);
+      const cleanLang = String(body.lang || (pilgrim ? pilgrim.lang : 'ES') || 'ES').trim().toUpperCase().slice(0, 8);
+      let cleanPhoto = typeof body.photoDataUrl === 'string' ? body.photoDataUrl.trim() : undefined;
+      if (cleanPhoto !== undefined && cleanPhoto !== '' && (!cleanPhoto.startsWith('data:image/') || cleanPhoto.length > 160000)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'Foto demasiado grande o formato inválido.' }));
+      }
+
+      const lat = typeof body.lat === 'number' && !isNaN(body.lat) ? body.lat : (prof ? prof.lat : null);
+      const lng = typeof body.lng === 'number' && !isNaN(body.lng) ? body.lng : (prof ? prof.lng : null);
+      const isVisible = (body.isVisible !== undefined) ? !!body.isVisible : (prof ? !!prof.isVisible : false);
+      const acceptedRules = (body.acceptedRules !== undefined) ? !!body.acceptedRules : (prof ? !!prof.acceptedRules : false);
+
+      if (!prof) {
+        prof = {
+          radarId,
+          email,
+          displayName: cleanName,
+          bio: cleanBio,
+          route: cleanRoute,
+          lang: cleanLang,
+          photoDataUrl: cleanPhoto || '',
+          hasPhysicalShell,
+          isVisible,
+          acceptedRules,
+          lat,
+          lng,
+          lastActiveAt: new Date().toISOString()
+        };
+        db.radarProfiles.push(prof);
+      } else {
+        if (body.displayName !== undefined) prof.displayName = cleanName;
+        if (body.bio !== undefined) prof.bio = cleanBio;
+        if (body.route !== undefined) prof.route = cleanRoute;
+        if (body.lang !== undefined) prof.lang = cleanLang;
+        if (cleanPhoto !== undefined) prof.photoDataUrl = cleanPhoto;
+        prof.hasPhysicalShell = hasPhysicalShell;
+        prof.isVisible = isVisible;
+        prof.acceptedRules = acceptedRules;
+        if (lat !== null && lng !== null) {
+          prof.lat = lat;
+          prof.lng = lng;
+        }
+        prof.lastActiveAt = new Date().toISOString();
+      }
+      saveDb(db);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        success: true,
+        profile: {
+          radarId: prof.radarId,
+          displayName: prof.displayName,
+          bio: prof.bio,
+          route: prof.route,
+          lang: prof.lang,
+          photoDataUrl: prof.photoDataUrl,
+          hasPhysicalShell: prof.hasPhysicalShell,
+          isVisible: prof.isVisible,
+          acceptedRules: prof.acceptedRules,
+          hasLocation: (prof.lat !== null && prof.lng !== null)
+        }
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: false, message: e.message }));
+    }
+  }
+
+  // 2. Get Radar State (own profile, nearby pilgrims ONLY if own radar is ON, requests, chats)
+  if (reqPath === '/api/radar/state' && req.method === 'GET') {
+    const email = String(queryParams.email || '').trim().toLowerCase();
+    if (!email) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: false, message: 'Email requerido' }));
+    }
+    const db = loadDb();
+    ensureRadarCollections(db);
+    const myId = makeOpaqueRadarId(email);
+    const me = db.radarProfiles.find(p => p.radarId === myId);
+    const nowMs = Date.now();
+
+    const myActive = !!(
+      me &&
+      me.isVisible &&
+      me.lat !== null &&
+      me.lng !== null &&
+      (nowMs - new Date(me.lastActiveAt || 0).getTime() <= RADAR_TTL_MS)
+    );
+
+    // Nearby pilgrims (STRICT reciprocity: only if myActive === true; NEVER return lat/lng!)
+    const nearby = [];
+    if (myActive) {
+      for (const p of db.radarProfiles) {
+        if (!p || p.radarId === myId || !p.isVisible) continue;
+        if (p.lat === null || p.lng === null) continue;
+        if (nowMs - new Date(p.lastActiveAt || 0).getTime() > RADAR_TTL_MS) continue;
+        if (isBlockedBetween(db, myId, p.radarId)) continue;
+        const km = haversineKm(me.lat, me.lng, p.lat, p.lng);
+        if (km > 20) continue; // Max 20 km stage range
+        const fz = fuzzyDistanceInfo(km);
+        const existingReq = db.radarRequests.find(r =>
+          (r.fromId === myId && r.toId === p.radarId) ||
+          (r.fromId === p.radarId && r.toId === myId)
+        );
+        nearby.push({
+          radarId: p.radarId,
+          displayName: p.displayName || 'Peregrino',
+          bio: p.bio || '',
+          route: p.route || 'Camino de Santiago',
+          lang: p.lang || 'ES',
+          photoDataUrl: p.photoDataUrl || '',
+          hasPhysicalShell: !!p.hasPhysicalShell,
+          distanceLabel: fz.label,
+          ring: fz.ring,
+          angleDeg: pairAngleDeg(myId, p.radarId),
+          sortKm: Math.round(km * 10) / 10,
+          relationStatus: existingReq ? existingReq.status : 'NONE',
+          chatId: existingReq && existingReq.status === 'ACCEPTED' ? existingReq.id : null
+        });
+      }
+      nearby.sort((a, b) => a.sortKm - b.sortKm);
+    }
+
+    const findPubProfile = (rid) => {
+      const p = db.radarProfiles.find(x => x.radarId === rid);
+      return p ? {
+        radarId: p.radarId,
+        displayName: p.displayName || 'Peregrino',
+        bio: p.bio || '',
+        route: p.route || 'Camino de Santiago',
+        lang: p.lang || 'ES',
+        photoDataUrl: p.photoDataUrl || '',
+        hasPhysicalShell: !!p.hasPhysicalShell
+      } : { radarId: rid, displayName: 'Peregrino', bio: '', route: '', lang: 'ES', photoDataUrl: '', hasPhysicalShell: false };
+    };
+
+    const incomingRequests = db.radarRequests
+      .filter(r => r.toId === myId && r.status === 'PENDING' && !isBlockedBetween(db, myId, r.fromId))
+      .map(r => ({
+        requestId: r.id,
+        from: findPubProfile(r.fromId),
+        greeting: r.greeting || '',
+        createdAt: r.createdAt
+      }));
+
+    const acceptedChats = db.radarRequests
+      .filter(r => r.status === 'ACCEPTED' && (r.fromId === myId || r.toId === myId))
+      .filter(r => !isBlockedBetween(db, r.fromId, r.toId))
+      .map(r => {
+        const otherId = (r.fromId === myId) ? r.toId : r.fromId;
+        const msgs = db.radarMessages.filter(m => m.chatId === r.id);
+        const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+        return {
+          chatId: r.id,
+          other: findPubProfile(otherId),
+          lastMessage: lastMsg ? lastMsg.text : (r.greeting || ''),
+          lastAt: lastMsg ? lastMsg.createdAt : r.createdAt
+        };
+      })
+      .sort((a, b) => new Date(b.lastAt || 0) - new Date(a.lastAt || 0));
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({
+      success: true,
+      myRadarId: myId,
+      myActive,
+      profile: me ? {
+        radarId: me.radarId,
+        displayName: me.displayName,
+        bio: me.bio,
+        route: me.route,
+        lang: me.lang,
+        photoDataUrl: me.photoDataUrl,
+        hasPhysicalShell: me.hasPhysicalShell,
+        isVisible: me.isVisible,
+        acceptedRules: me.acceptedRules,
+        hasLocation: (me.lat !== null && me.lng !== null)
+      } : null,
+      nearby,
+      incomingRequests,
+      chats: acceptedChats
+    }));
+  }
+
+  // 3. Send Chat Request (with short greeting)
+  if (reqPath === '/api/radar/request' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      const toId = String(body.toRadarId || '').trim();
+      const greeting = String(body.greeting || '').trim().slice(0, 240);
+      if (!email || !toId) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'Datos incompletos' }));
+      }
+      const db = loadDb();
+      ensureRadarCollections(db);
+      const myId = makeOpaqueRadarId(email);
+      if (myId === toId || isBlockedBetween(db, myId, toId)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'No es posible enviar solicitud a este usuario.' }));
+      }
+      let existing = db.radarRequests.find(r =>
+        (r.fromId === myId && r.toId === toId) || (r.fromId === toId && r.toId === myId)
+      );
+      if (existing) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: true, status: existing.status, requestId: existing.id }));
+      }
+      const reqObj = {
+        id: 'rchat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        fromId: myId,
+        toId,
+        greeting: greeting || '¡Hola! Estoy cerca en el Camino 👋',
+        status: 'PENDING',
+        createdAt: new Date().toISOString()
+      };
+      db.radarRequests.push(reqObj);
+      saveDb(db);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: true, status: 'PENDING', requestId: reqObj.id }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: false, message: e.message }));
+    }
+  }
+
+  // 4. Respond to Chat Request (ACCEPTED / REJECTED)
+  if (reqPath === '/api/radar/respond' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      const requestId = String(body.requestId || '').trim();
+      const action = String(body.action || '').trim().toUpperCase();
+      const db = loadDb();
+      ensureRadarCollections(db);
+      const myId = makeOpaqueRadarId(email);
+      const reqObj = db.radarRequests.find(r => r.id === requestId && r.toId === myId);
+      if (!reqObj) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'Solicitud no encontrada' }));
+      }
+      if (action === 'ACCEPT' || action === 'ACCEPTED') {
+        reqObj.status = 'ACCEPTED';
+        reqObj.acceptedAt = new Date().toISOString();
+        if (reqObj.greeting) {
+          db.radarMessages.push({
+            id: 'rmsg_' + Date.now(),
+            chatId: reqObj.id,
+            senderId: reqObj.fromId,
+            text: reqObj.greeting,
+            createdAt: reqObj.createdAt
+          });
+        }
+      } else {
+        reqObj.status = 'REJECTED';
+      }
+      saveDb(db);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: true, status: reqObj.status, chatId: reqObj.id }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: false, message: e.message }));
+    }
+  }
+
+  // 5. Get Chat Messages
+  if (reqPath === '/api/radar/messages' && req.method === 'GET') {
+    const email = String(queryParams.email || '').trim().toLowerCase();
+    const chatId = String(queryParams.chatId || '').trim();
+    const db = loadDb();
+    ensureRadarCollections(db);
+    const myId = makeOpaqueRadarId(email);
+    const chat = db.radarRequests.find(r => r.id === chatId && r.status === 'ACCEPTED' && (r.fromId === myId || r.toId === myId));
+    if (!chat || isBlockedBetween(db, chat.fromId, chat.toId)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: false, message: 'Chat no disponible' }));
+    }
+    const msgs = db.radarMessages.filter(m => m.chatId === chatId).slice(-100);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ success: true, myRadarId: myId, messages: msgs }));
+  }
+
+  // 6. Send Chat Message
+  if (reqPath === '/api/radar/message' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      const chatId = String(body.chatId || '').trim();
+      const text = String(body.text || '').trim().slice(0, 500);
+      if (!email || !chatId || !text) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'Mensaje vacío' }));
+      }
+      const db = loadDb();
+      ensureRadarCollections(db);
+      const myId = makeOpaqueRadarId(email);
+      const chat = db.radarRequests.find(r => r.id === chatId && r.status === 'ACCEPTED' && (r.fromId === myId || r.toId === myId));
+      if (!chat || isBlockedBetween(db, chat.fromId, chat.toId)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'No puedes enviar mensajes en este chat.' }));
+      }
+      const msg = {
+        id: 'rmsg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        chatId,
+        senderId: myId,
+        text,
+        createdAt: new Date().toISOString()
+      };
+      db.radarMessages.push(msg);
+      saveDb(db);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: true, message: msg }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: false, message: e.message }));
+    }
+  }
+
+  // 7. Block / Report User (Google Play UGC Policy compliance)
+  if (reqPath === '/api/radar/block' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      const targetId = String(body.targetRadarId || '').trim();
+      const reason = String(body.reason || '').trim().slice(0, 200);
+      if (!email || !targetId) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, message: 'Datos incompletos' }));
+      }
+      const db = loadDb();
+      ensureRadarCollections(db);
+      const myId = makeOpaqueRadarId(email);
+      if (!db.radarBlocks.some(b => b.blockerId === myId && b.blockedId === targetId)) {
+        db.radarBlocks.push({ blockerId: myId, blockedId: targetId, createdAt: new Date().toISOString() });
+      }
+      if (reason) {
+        db.radarReports.push({
+          id: 'rrep_' + Date.now(),
+          reporterId: myId,
+          reportedId: targetId,
+          reason,
+          createdAt: new Date().toISOString()
+        });
+      }
+      saveDb(db);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: true, message: 'Usuario bloqueado correctamente.' }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ success: false, message: e.message }));
+    }
+  }
+
   // ── SMART APP DOWNLOAD REDIRECT (/app) ──────────────────────────
   // Android -> Google Play Store directly
   // iOS     -> Apple App Store (IOS_APP_STORE_URL when published, or web app until then)

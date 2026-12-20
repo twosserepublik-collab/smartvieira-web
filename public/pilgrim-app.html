@@ -103,6 +103,11 @@
     .gold-gradient:active {
       transform: translateY(0px) scale(0.99);
     }
+    @keyframes svRadarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .sv-radar-sweep {
+      background: conic-gradient(from 0deg, rgba(167, 243, 208, 0.30) 0deg, rgba(167, 243, 208, 0) 65deg, transparent 360deg);
+      animation: svRadarSpin 4.5s linear infinite;
+    }
 
     /* Light-theme semantic overrides so existing JS classes & dynamic cards adapt seamlessly */
     .text-white { color: var(--camino-ink) !important; }
@@ -903,6 +908,21 @@
         </div>
       </div>
 
+      <!-- RADAR PEREGRINO ENTRY CARD (INTEGRADO EN ESTILO ACTUAL) -->
+      <div onclick="openRadarScreen()" class="glass-card rounded-3xl p-4 border border-emerald-500/30 flex items-center justify-between gap-3 cursor-pointer hover:scale-[1.01] transition-all">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-[#EBF3EE] border border-[#C8E0D2] flex items-center justify-center text-xl flex-shrink-0">📡</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <strong class="text-sm font-extrabold text-[#1C2826]">Radar Peregrino</strong>
+              <span id="homeRadarBadge" class="hidden px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black">0</span>
+            </div>
+            <p id="homeRadarSub" class="text-[11px] text-[#5F6C65] truncate">Conoce peregrinos cerca en tu etapa</p>
+          </div>
+        </div>
+        <span class="gold-gradient px-3.5 py-2 rounded-xl text-[11px] font-extrabold flex-shrink-0">Abrir →</span>
+      </div>
+
       <!-- Active Reservations Section -->
       <div id="userBookingsSection" class="space-y-3">
         <div class="flex items-center justify-between px-1">
@@ -916,6 +936,207 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB RADAR PEREGRINO ("CONOCE GENTE" — PRIVACY-FIRST NEARBY RADAR & CHAT) -->
+    <!-- ========================================================================= -->
+    <div id="tabRadar" class="tab-content hidden space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <button type="button" onclick="closeRadarScreen()" class="text-xs font-extrabold text-[#1E4D3B] hover:underline">← Inicio</button>
+        <h2 class="text-lg font-black serif-title text-[#1C2826]">Radar Peregrino</h2>
+        <button type="button" onclick="openRadarProfileModal()" class="px-3 py-1.5 rounded-full bg-[#EFE9DC] border border-[#E5DEC9] text-[11px] font-bold text-[#1C2826]">⚙️ Mi perfil</button>
+      </div>
+
+      <!-- 3 Sub-pestañas: Radar / Peticiones / Chats -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#EFE9DC] border border-[#E5DEC9]">
+        <button type="button" id="radarSubBtnMain" onclick="switchRadarSubTab('main')" class="py-2 rounded-xl text-[11px] font-extrabold bg-[#1E4D3B] text-white transition-all">📡 Radar</button>
+        <button type="button" id="radarSubBtnReq" onclick="switchRadarSubTab('requests')" class="py-2 rounded-xl text-[11px] font-bold text-[#5F6C65] transition-all">
+          🔔 Peticiones <span id="radarReqCountBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[9px] font-black">0</span>
+        </button>
+        <button type="button" id="radarSubBtnChats" onclick="switchRadarSubTab('chats')" class="py-2 rounded-xl text-[11px] font-bold text-[#5F6C65] transition-all">
+          💬 Chats <span id="radarChatCountBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-[#1E4D3B] text-white text-[9px] font-black">0</span>
+        </button>
+      </div>
+
+      <!-- SUB-VISTA 1: RADAR PRINCIPAL -->
+      <div id="radarSubMain" class="space-y-4">
+        <!-- A. Estado INACTIVO (Reciprocidad obligatoria: si no activas tu radar, no ves a nadie) -->
+        <div id="radarInactiveBox" class="glass-card rounded-3xl p-5 space-y-4 text-center">
+          <div class="w-16 h-16 mx-auto rounded-3xl bg-[#EBF3EE] border border-[#C8E0D2] flex items-center justify-center text-3xl">📡</div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-black serif-title text-[#1C2826]">Activa tu Radar Peregrino</h3>
+            <p class="text-xs text-[#5F6C65] leading-relaxed">
+              Descubre qué peregrinos están en tu mismo pueblo o etapa para cenar o caminar juntos.
+            </p>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#F7F3EB] border border-[#E5DEC9] text-left text-[11px] text-[#1C2826] space-y-1.5">
+            <div>🔒 <strong>Privacidad total:</strong> tu ubicación exacta y dirección <strong>nunca</strong> se comparten (solo un rango aproximado).</div>
+            <div>🤝 <strong>Reciprocidad:</strong> solo puedes ver a otros peregrinos mientras tu radar esté activo.</div>
+            <div>💬 <strong>Sin spam:</strong> nadie puede chatear contigo hasta que aceptes su solicitud.</div>
+          </div>
+          <label class="flex items-start gap-2 text-left text-[11px] text-[#5F6C65] cursor-pointer px-1">
+            <input type="checkbox" id="radarAcceptRulesCheck" checked class="mt-0.5 w-4 h-4 accent-[#1E4D3B]">
+            <span>Acepto las normas de respeto del Camino (sin contenido inapropiado ni acoso; puedo bloquear o reportar en cualquier momento).</span>
+          </label>
+          <button type="button" onclick="activateMyRadarWithGps()" id="btnActivateRadar" class="w-full py-3.5 rounded-2xl gold-gradient text-white font-black text-xs shadow-lg">
+            📡 Activar mi Ubicación y Ver Peregrinos Cerca
+          </button>
+          <button type="button" onclick="openRadarProfileModal()" class="w-full py-2.5 rounded-xl bg-[#EFE9DC] text-[#1C2826] font-bold text-xs">
+            🖼️ Editar mi foto y descripción antes
+          </button>
+        </div>
+
+        <!-- B. Estado ACTIVO (Radar visual + lista cercana) -->
+        <div id="radarActiveBox" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#EBF3EE] border border-[#C8E0D2]">
+            <span class="text-[10.5px] font-bold text-[#1E4D3B]">🔒 Radar activo • Ubicación exacta oculta</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="activateMyRadarWithGps(true)" class="px-2.5 py-1 rounded-lg bg-white border border-[#C8E0D2] text-[10px] font-extrabold text-[#1E4D3B]">🔄</button>
+              <button type="button" onclick="deactivateMyRadar()" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-[10px] font-extrabold text-red-700">Pausar</button>
+            </div>
+          </div>
+
+          <!-- Radar Circular Animado -->
+          <div id="radarCircleStage" class="relative h-64 rounded-3xl overflow-hidden flex items-center justify-center border border-[#1E4D3B]" style="background:radial-gradient(circle at center,#255E49 0%,#163A2C 100%);">
+            <div class="absolute w-56 h-56 rounded-full border border-dashed border-[#FAF7F0]/30"></div>
+            <div class="absolute w-36 h-36 rounded-full border border-dashed border-[#FAF7F0]/30"></div>
+            <div class="absolute w-20 h-20 rounded-full border border-dashed border-[#FAF7F0]/30"></div>
+            <div class="absolute w-56 h-56 rounded-full sv-radar-sweep pointer-events-none"></div>
+
+            <span class="absolute top-3 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">~10 km</span>
+            <span class="absolute top-12 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">~2 km</span>
+            <span class="absolute top-20 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">&lt; 500 m</span>
+
+            <!-- Mi avatar central -->
+            <div id="radarCenterMe" class="relative z-10 w-10 h-10 rounded-full bg-[#FAF7F0] text-[#1E4D3B] font-black text-[10px] flex items-center justify-center border-2 border-[#D48B28] shadow-lg overflow-hidden">TÚ</div>
+
+            <!-- Avatares cercanos dinámicos -->
+            <div id="radarDotsLayer" class="absolute inset-0"></div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-xs font-extrabold text-[#1C2826]">Peregrinos cerca de ti (rango aproximado)</h3>
+              <span id="radarNearbyCountLbl" class="text-[10px] font-bold text-[#5F6C65]">0 cerca</span>
+            </div>
+            <div id="radarNearbyList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VISTA 2: SOLICITUDES PENDIENTES -->
+      <div id="radarSubRequests" class="hidden space-y-3">
+        <div id="radarRequestsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SUB-VISTA 3: CHATS ACEPTADOS -->
+      <div id="radarSubChats" class="hidden space-y-3">
+        <div id="radarChatsList" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: PERFIL DE OTRO PEREGRINO + SOLICITUD DE CHAT -->
+    <div id="radarUserModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 border-t border-[#E5DEC9] space-y-3.5 shadow-2xl">
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] font-extrabold text-[#5F6C65] uppercase tracking-wider">Perfil Peregrino</span>
+          <button type="button" onclick="closeRadarUserModal()" class="w-7 h-7 rounded-full bg-[#EFE9DC] text-[#1C2826] font-black text-xs">✕</button>
+        </div>
+        <div class="flex flex-col items-center text-center space-y-2">
+          <div id="rumAvatar" class="w-20 h-20 rounded-full bg-[#1E4D3B] text-white font-black text-2xl flex items-center justify-center border-4 border-[#F7F3EB] shadow-md overflow-hidden relative"></div>
+          <div>
+            <h3 id="rumName" class="text-xl font-black serif-title text-[#1C2826]">Peregrino</h3>
+            <div id="rumShellBadge" class="hidden text-[11px] font-extrabold text-[#D48B28] mt-0.5">🐚 Lleva concha SmartVieira</div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            <span id="rumLang" class="px-2.5 py-1 rounded-full bg-[#F7F3EB] border border-[#E5DEC9] text-[10px] font-bold text-[#1C2826]">ES</span>
+            <span id="rumDist" class="px-2.5 py-1 rounded-full bg-[#EBF3EE] border border-[#C8E0D2] text-[10px] font-extrabold text-[#1E4D3B]">📍 &lt; 500 m</span>
+            <span id="rumRoute" class="px-2.5 py-1 rounded-full bg-[#F7F3EB] border border-[#E5DEC9] text-[10px] font-bold text-[#1C2826]">🥾 Camino</span>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs text-[#1C2826] leading-relaxed">
+          <strong class="block text-[9px] uppercase text-[#5F6C65] mb-1">Sobre mí</strong>
+          <span id="rumBio">Caminando hacia Santiago.</span>
+        </div>
+        <div id="rumRequestBox" class="space-y-2.5">
+          <input type="text" id="rumGreetingInput" maxlength="200" placeholder="Escribe un saludo corto (ej. ¡Hola! ¿Cenamos en el pueblo?)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8D0C0] text-xs text-[#1C2826] focus:border-[#1E4D3B] focus:outline-none">
+          <button type="button" id="rumSendBtn" onclick="sendRadarChatRequest()" class="w-full py-3.5 rounded-2xl gold-gradient text-white font-black text-xs shadow-lg">
+            👋 Enviar solicitud de chat
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-1 text-[10px] text-[#5F6C65]">
+          <span>Solo podréis chatear si acepta</span>
+          <button type="button" onclick="blockOrReportRadarUser(activeRadarTargetId)" class="text-red-600 font-extrabold hover:underline">🚫 Bloquear / Reportar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: EDITAR MI PERFIL RADAR (FOTO + BIO + CAMINO) -->
+    <div id="radarProfileModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 border border-[#E5DEC9] space-y-4 shadow-2xl">
+        <div class="flex justify-between items-center">
+          <h3 class="text-base font-black serif-title text-[#1C2826]">⚙️ Mi Perfil del Radar</h3>
+          <button type="button" onclick="closeRadarProfileModal()" class="w-7 h-7 rounded-full bg-[#EFE9DC] text-[#1C2826] font-black text-xs">✕</button>
+        </div>
+        <div class="flex items-center gap-4">
+          <div id="rpPhotoPreview" class="w-16 h-16 rounded-full bg-[#1E4D3B] text-white font-black text-xl flex items-center justify-center overflow-hidden border-2 border-[#D48B28] flex-shrink-0">?</div>
+          <div class="flex-1 space-y-1.5">
+            <label class="inline-block px-3.5 py-2 rounded-xl bg-[#EBF3EE] border border-[#C8E0D2] text-[11px] font-extrabold text-[#1E4D3B] cursor-pointer">
+              📷 Subir foto de perfil
+              <input type="file" id="rpPhotoFile" accept="image/*" class="hidden" onchange="handleRadarPhotoUpload(event)">
+            </label>
+            <p class="text-[10px] text-[#5F6C65]">Se comprime automáticamente. Opcional.</p>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5F6C65] mb-1">Nombre visible</label>
+            <input type="text" id="rpDisplayName" maxlength="30" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs font-bold text-[#1C2826]">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5F6C65] mb-1">Camino que estás haciendo</label>
+            <select id="rpRouteSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs font-bold text-[#1C2826]">
+              <option value="Camino Francés">Camino Francés</option>
+              <option value="Camino Portugués">Camino Portugués</option>
+              <option value="Camino Portugués Costa">Camino Portugués de la Costa</option>
+              <option value="Camino Inglés">Camino Inglés</option>
+              <option value="Camino Primitivo">Camino Primitivo</option>
+              <option value="Camino del Norte">Camino del Norte</option>
+              <option value="Camino Sanabrés">Camino Sanabrés / Vía de la Plata</option>
+              <option value="Camino Fisterra y Muxía">Camino Fisterra y Muxía</option>
+              <option value="Camino de Invierno">Camino de Invierno</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5F6C65] mb-1">Cuéntale algo sobre ti (máx. 220 caracteres)</label>
+            <textarea id="rpBioInput" rows="3" maxlength="220" placeholder="Ej: Caminando desde Sarria, busco gente maja para cenar menú del peregrino o compartir etapa mañana." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs text-[#1C2826]"></textarea>
+          </div>
+        </div>
+        <button type="button" onclick="saveRadarProfileFromModal()" class="w-full py-3.5 rounded-2xl gold-gradient text-white font-black text-xs shadow-lg">
+          💾 Guardar mi Perfil Radar
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: SALA DE CHAT EN VIVO -->
+    <div id="radarChatModal" class="hidden fixed inset-0 z-50 bg-[#F7F3EB] flex flex-col">
+      <div class="p-3.5 bg-white border-b border-[#E5DEC9] flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeRadarChatModal()" class="px-2.5 py-1.5 rounded-xl bg-[#EFE9DC] text-xs font-black text-[#1E4D3B]">←</button>
+          <div id="rcOtherAvatar" class="w-9 h-9 rounded-full bg-[#1E4D3B] text-white font-black text-xs flex items-center justify-center overflow-hidden flex-shrink-0"></div>
+          <div class="min-w-0">
+            <div id="rcOtherName" class="text-sm font-black text-[#1C2826] truncate">Peregrino</div>
+            <div id="rcOtherSub" class="text-[10px] text-[#5F6C65] truncate">Chat SmartVieira</div>
+          </div>
+        </div>
+        <button type="button" onclick="blockOrReportRadarUser(activeRadarChatOtherId)" class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-[10px] font-extrabold text-red-700">🚫 Bloquear</button>
+      </div>
+      <div id="rcMessagesList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      <div class="p-3 bg-white border-t border-[#E5DEC9] flex items-center gap-2">
+        <input type="text" id="rcMessageInput" maxlength="480" onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendRadarChatMessage(); }" placeholder="Escribe un mensaje..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs text-[#1C2826] focus:border-[#1E4D3B] focus:outline-none">
+        <button type="button" onclick="sendRadarChatMessage()" class="px-4 py-2.5 rounded-2xl gold-gradient text-white font-black text-xs">Enviar</button>
+      </div>
     </div>
 
     <!-- ========================================================================= -->
@@ -7717,6 +7938,537 @@
       localStorage.removeItem('vieira_session_token');
       currentUser = null;
       enterGuestMode();
+    }
+
+    // =========================================================================
+    // RADAR PEREGRINO ("CONOCE GENTE") — PRIVACY-FIRST CLIENT ENGINE
+    // =========================================================================
+    let radarStateCache = null;
+    let radarPollInterval = null;
+    let radarChatPollInterval = null;
+    let activeRadarTargetId = null;
+    let activeRadarChatId = null;
+    let activeRadarChatOtherId = null;
+    let radarPendingPhotoDataUrl = undefined;
+
+    function getRadarUserEmail() {
+      if (currentUser && currentUser.email && !isDemoModeUser()) return String(currentUser.email).trim().toLowerCase();
+      return '';
+    }
+
+    function escapeHtmlRadar(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function radarAvatarInnerHtml(profile, sizeClass) {
+      if (profile && profile.photoDataUrl) {
+        return `<img src="${profile.photoDataUrl}" alt="" class="w-full h-full object-cover">`;
+      }
+      const ch = ((profile && profile.displayName) || 'P').trim().charAt(0).toUpperCase();
+      return `<span>${escapeHtmlRadar(ch)}</span>`;
+    }
+
+    function radarColorForId(id) {
+      const palette = ['#C86D51', '#2A6B53', '#D48B28', '#3B6E8C', '#7C5A8A', '#8C5B3B'];
+      let h = 0;
+      const str = String(id || '');
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+      return palette[h % palette.length];
+    }
+
+    function openRadarScreen() {
+      if (!getRadarUserEmail()) {
+        alert('Inicia sesión con tu cuenta de peregrino para usar el Radar Peregrino.');
+        goToAuthScreen();
+        return;
+      }
+      switchTab('tabRadar');
+      switchRadarSubTab('main');
+      refreshRadarState();
+      if (radarPollInterval) clearInterval(radarPollInterval);
+      radarPollInterval = setInterval(() => {
+        const el = document.getElementById('tabRadar');
+        if (el && !el.classList.contains('hidden')) refreshRadarState();
+      }, 10000);
+    }
+
+    function closeRadarScreen() {
+      if (radarPollInterval) { clearInterval(radarPollInterval); radarPollInterval = null; }
+      switchTab('tabHome');
+    }
+
+    function switchRadarSubTab(sub) {
+      const views = { main: 'radarSubMain', requests: 'radarSubRequests', chats: 'radarSubChats' };
+      const btns  = { main: 'radarSubBtnMain', requests: 'radarSubBtnReq', chats: 'radarSubBtnChats' };
+      Object.keys(views).forEach(k => {
+        const v = document.getElementById(views[k]);
+        const b = document.getElementById(btns[k]);
+        if (v) v.classList.toggle('hidden', k !== sub);
+        if (b) {
+          b.className = (k === sub)
+            ? 'py-2 rounded-xl text-[11px] font-extrabold bg-[#1E4D3B] text-white transition-all'
+            : 'py-2 rounded-xl text-[11px] font-bold text-[#5F6C65] transition-all';
+        }
+      });
+    }
+
+    async function refreshRadarState() {
+      const email = getRadarUserEmail();
+      if (!email) return;
+      try {
+        const res = await fetch(getApiUrl('/api/radar/state?email=' + encodeURIComponent(email)));
+        const data = await res.json();
+        if (!data.success) return;
+        radarStateCache = data;
+        renderRadarUI(data);
+      } catch (e) {
+        console.warn('Radar refresh error:', e);
+      }
+    }
+
+    function renderRadarUI(data) {
+      const reqCount = (data.incomingRequests || []).length;
+      const chatCount = (data.chats || []).length;
+      const nearby = data.nearby || [];
+
+      // Home card badge
+      const homeBadge = document.getElementById('homeRadarBadge');
+      const homeSub = document.getElementById('homeRadarSub');
+      if (homeBadge) {
+        if (reqCount > 0) {
+          homeBadge.innerText = reqCount + (reqCount === 1 ? ' solicitud' : ' solicitudes');
+          homeBadge.classList.remove('hidden');
+        } else {
+          homeBadge.classList.add('hidden');
+        }
+      }
+      if (homeSub) {
+        homeSub.innerText = data.myActive
+          ? (nearby.length > 0 ? `${nearby.length} peregrino${nearby.length !== 1 ? 's' : ''} cerca en tu etapa` : 'Radar activo • Buscando peregrinos cerca')
+          : 'Conoce peregrinos cerca en tu etapa';
+      }
+
+      // Subtab badges
+      const reqBadge = document.getElementById('radarReqCountBadge');
+      const chatBadge = document.getElementById('radarChatCountBadge');
+      if (reqBadge) { reqBadge.innerText = String(reqCount); reqBadge.classList.toggle('hidden', reqCount === 0); }
+      if (chatBadge) { chatBadge.innerText = String(chatCount); chatBadge.classList.toggle('hidden', chatCount === 0); }
+
+      // Active vs Inactive radar view
+      const boxIn = document.getElementById('radarInactiveBox');
+      const boxAc = document.getElementById('radarActiveBox');
+      if (boxIn && boxAc) {
+        boxIn.classList.toggle('hidden', !!data.myActive);
+        boxAc.classList.toggle('hidden', !data.myActive);
+      }
+
+      // Center avatar
+      const meEl = document.getElementById('radarCenterMe');
+      if (meEl) {
+        if (data.profile && data.profile.photoDataUrl) {
+          meEl.innerHTML = `<img src="${data.profile.photoDataUrl}" class="w-full h-full object-cover">`;
+        } else {
+          meEl.innerHTML = 'TÚ';
+        }
+      }
+
+      // Render Radar Dots (simulated angle + fuzzy ring — ZERO real coordinates!)
+      const dotsLayer = document.getElementById('radarDotsLayer');
+      const nearbyLbl = document.getElementById('radarNearbyCountLbl');
+      const nearbyList = document.getElementById('radarNearbyList');
+      if (nearbyLbl) nearbyLbl.innerText = `${nearby.length} cerca`;
+
+      if (dotsLayer) {
+        dotsLayer.innerHTML = nearby.slice(0, 12).map(u => {
+          const rPct = u.ring === 1 ? 18 : (u.ring === 2 ? 31 : 43);
+          const rad = ((u.angleDeg || 0) * Math.PI) / 180;
+          const leftPct = (50 + rPct * Math.cos(rad)).toFixed(1);
+          const topPct  = (50 + rPct * Math.sin(rad)).toFixed(1);
+          const bg = radarColorForId(u.radarId);
+          const shellPin = u.hasPhysicalShell ? `<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#D48B28] text-[8px] flex items-center justify-center border border-[#163A2C]">🐚</span>` : '';
+          return `
+            <button type="button" onclick="openRadarUserModal('${u.radarId}')" style="left:${leftPct}%;top:${topPct}%;transform:translate(-50%,-50%);background:${bg};" class="absolute w-9 h-9 rounded-full border-2 border-white text-white font-black text-xs flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-20">
+              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">${radarAvatarInnerHtml(u)}</div>
+              ${shellPin}
+            </button>`;
+        }).join('');
+      }
+
+      if (nearbyList) {
+        if (nearby.length === 0) {
+          nearbyList.innerHTML = `
+            <div class="glass-card rounded-2xl p-4 text-center text-xs text-[#5F6C65]">
+              Todavía no hay otros peregrinos con el radar activo a menos de 20 km.<br>
+              <span class="text-[11px] font-bold text-[#1E4D3B]">Tu radar sigue activo (6 h): te avisaremos aquí cuando alguien te salude.</span>
+            </div>`;
+        } else {
+          nearbyList.innerHTML = nearby.map(u => {
+            const bg = radarColorForId(u.radarId);
+            const shellBadge = u.hasPhysicalShell ? ' <span title="SmartVieira física">🐚</span>' : '';
+            const actionTxt = u.relationStatus === 'ACCEPTED' ? 'Chat →' : (u.relationStatus === 'PENDING' ? 'Enviada' : 'Ver');
+            return `
+              <div onclick="openRadarUserModal('${u.radarId}')" class="glass-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="w-10 h-10 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0" style="background:${bg};">
+                  ${radarAvatarInnerHtml(u)}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-extrabold text-[#1C2826] truncate">${escapeHtmlRadar(u.displayName)}${shellBadge} • <span class="text-[#1E4D3B]">${escapeHtmlRadar(u.distanceLabel)}</span></div>
+                  <div class="text-[11px] text-[#5F6C65] truncate">${escapeHtmlRadar(u.bio || u.route || 'Caminando hacia Santiago')}</div>
+                </div>
+                <span class="gold-gradient px-3 py-1.5 rounded-xl text-[10px] font-extrabold flex-shrink-0">${actionTxt}</span>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      // Render Incoming Requests
+      const reqList = document.getElementById('radarRequestsList');
+      if (reqList) {
+        const reqs = data.incomingRequests || [];
+        if (reqs.length === 0) {
+          reqList.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-[#5F6C65]">No tienes solicitudes de chat pendientes ahora mismo.</div>`;
+        } else {
+          reqList.innerHTML = reqs.map(r => {
+            const u = r.from;
+            const bg = radarColorForId(u.radarId);
+            return `
+              <div class="glass-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0" style="background:${bg};">
+                    ${radarAvatarInnerHtml(u)}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-black text-[#1C2826]">${escapeHtmlRadar(u.displayName)} ${u.hasPhysicalShell ? '🐚' : ''} <span class="text-[10px] font-bold text-[#5F6C65]">(${escapeHtmlRadar(u.lang)})</span></div>
+                    <div class="text-[11px] text-[#5F6C65] truncate">${escapeHtmlRadar(u.bio || u.route)}</div>
+                  </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs text-[#1C2826]">“${escapeHtmlRadar(r.greeting)}”</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="respondRadarRequest('${r.requestId}','ACCEPT')" class="py-2.5 rounded-xl gold-gradient text-white font-black text-xs">✅ Aceptar chat</button>
+                  <button type="button" onclick="respondRadarRequest('${r.requestId}','REJECT')" class="py-2.5 rounded-xl bg-[#EFE9DC] text-[#5F6C65] font-bold text-xs">✕ Rechazar</button>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      // Render Accepted Chats
+      const chatsList = document.getElementById('radarChatsList');
+      if (chatsList) {
+        const chats = data.chats || [];
+        if (chats.length === 0) {
+          chatsList.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-[#5F6C65]">Aún no tienes chats activos. Saluda a alguien desde el Radar o acepta una solicitud.</div>`;
+        } else {
+          chatsList.innerHTML = chats.map(c => {
+            const u = c.other;
+            const bg = radarColorForId(u.radarId);
+            return `
+              <div onclick="openRadarChatRoom('${c.chatId}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="w-11 h-11 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0" style="background:${bg};">
+                  ${radarAvatarInnerHtml(u)}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-black text-[#1C2826]">${escapeHtmlRadar(u.displayName)} ${u.hasPhysicalShell ? '🐚' : ''}</div>
+                  <div class="text-[11px] text-[#5F6C65] truncate">${escapeHtmlRadar(c.lastMessage || 'Pulsa para chatear')}</div>
+                </div>
+                <span class="text-xs font-extrabold text-[#1E4D3B]">Abrir →</span>
+              </div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function getRadarPositionPromise() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error('GPS no disponible en este navegador.'));
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          err => reject(new Error('Activa el permiso de ubicación para usar el Radar Peregrino.')),
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 }
+        );
+      });
+    }
+
+    async function activateMyRadarWithGps(silent) {
+      const email = getRadarUserEmail();
+      if (!email) return;
+      const rulesChk = document.getElementById('radarAcceptRulesCheck');
+      if (!silent && rulesChk && !rulesChk.checked) {
+        alert('Debes aceptar las normas de respeto del Camino para activar el Radar.');
+        return;
+      }
+      const btn = document.getElementById('btnActivateRadar');
+      if (btn) { btn.disabled = true; btn.innerText = '📡 Obteniendo ubicación aproximada...'; }
+      try {
+        const coords = await getRadarPositionPromise();
+        const res = await fetch(getApiUrl('/api/radar/profile'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            displayName: (radarStateCache && radarStateCache.profile && radarStateCache.profile.displayName) || (currentUser && currentUser.firstName) || 'Peregrino',
+            lang: (typeof currentAppLang !== 'undefined' ? currentAppLang : 'ES'),
+            isVisible: true,
+            acceptedRules: true,
+            lat: coords.lat,
+            lng: coords.lng
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Error activando Radar');
+        await refreshRadarState();
+      } catch (err) {
+        if (!silent) alert(err.message || 'No se pudo activar la ubicación.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '📡 Activar mi Ubicación y Ver Peregrinos Cerca'; }
+      }
+    }
+
+    async function deactivateMyRadar() {
+      const email = getRadarUserEmail();
+      if (!email) return;
+      try {
+        await fetch(getApiUrl('/api/radar/profile'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, isVisible: false })
+        });
+        await refreshRadarState();
+      } catch (e) {}
+    }
+
+    function openRadarUserModal(radarId) {
+      if (!radarStateCache || !radarStateCache.nearby) return;
+      const u = radarStateCache.nearby.find(x => x.radarId === radarId);
+      if (!u) return;
+      if (u.relationStatus === 'ACCEPTED' && u.chatId) {
+        openRadarChatRoom(u.chatId);
+        return;
+      }
+      activeRadarTargetId = u.radarId;
+      const av = document.getElementById('rumAvatar');
+      if (av) {
+        av.style.background = radarColorForId(u.radarId);
+        av.innerHTML = radarAvatarInnerHtml(u);
+      }
+      document.getElementById('rumName').innerText = u.displayName || 'Peregrino';
+      document.getElementById('rumShellBadge').classList.toggle('hidden', !u.hasPhysicalShell);
+      document.getElementById('rumLang').innerText = '🌐 ' + (u.lang || 'ES');
+      document.getElementById('rumDist').innerText = '📍 ' + (u.distanceLabel || 'Cerca');
+      document.getElementById('rumRoute').innerText = '🥾 ' + (u.route || 'Camino de Santiago');
+      document.getElementById('rumBio').innerText = u.bio || 'Caminando hacia Santiago.';
+
+      const inp = document.getElementById('rumGreetingInput');
+      const btn = document.getElementById('rumSendBtn');
+      if (inp) inp.value = '';
+      if (u.relationStatus === 'PENDING') {
+        if (btn) { btn.disabled = true; btn.innerText = '⏳ Solicitud enviada (esperando respuesta)'; }
+      } else {
+        if (btn) { btn.disabled = false; btn.innerText = '👋 Enviar solicitud de chat'; }
+      }
+      document.getElementById('radarUserModal').classList.remove('hidden');
+    }
+
+    function closeRadarUserModal() {
+      document.getElementById('radarUserModal').classList.add('hidden');
+      activeRadarTargetId = null;
+    }
+
+    async function sendRadarChatRequest() {
+      const email = getRadarUserEmail();
+      if (!email || !activeRadarTargetId) return;
+      const greeting = (document.getElementById('rumGreetingInput')?.value || '').trim();
+      const btn = document.getElementById('rumSendBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(getApiUrl('/api/radar/request'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, toRadarId: activeRadarTargetId, greeting })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'No se pudo enviar');
+        closeRadarUserModal();
+        alert('✅ Solicitud enviada. Cuando acepte podrás chatear en la pestaña Chats.');
+        await refreshRadarState();
+      } catch (e) {
+        alert(e.message);
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function respondRadarRequest(requestId, action) {
+      const email = getRadarUserEmail();
+      if (!email) return;
+      try {
+        const res = await fetch(getApiUrl('/api/radar/respond'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, requestId, action })
+        });
+        const data = await res.json();
+        await refreshRadarState();
+        if (data.success && action === 'ACCEPT' && data.chatId) {
+          switchRadarSubTab('chats');
+          openRadarChatRoom(data.chatId);
+        }
+      } catch (e) {
+        alert('Error respondiendo solicitud.');
+      }
+    }
+
+    function openRadarProfileModal() {
+      const prof = (radarStateCache && radarStateCache.profile) || {};
+      radarPendingPhotoDataUrl = undefined;
+      document.getElementById('rpDisplayName').value = prof.displayName || (currentUser && currentUser.firstName) || '';
+      document.getElementById('rpRouteSelect').value = prof.route || 'Camino Francés';
+      document.getElementById('rpBioInput').value = prof.bio || '';
+      const prev = document.getElementById('rpPhotoPreview');
+      if (prev) prev.innerHTML = radarAvatarInnerHtml(prof.displayName ? prof : { displayName: (currentUser && currentUser.firstName) || 'P' });
+      document.getElementById('radarProfileModal').classList.remove('hidden');
+    }
+
+    function closeRadarProfileModal() {
+      document.getElementById('radarProfileModal').classList.add('hidden');
+    }
+
+    function handleRadarPhotoUpload(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const ctx = c.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          radarPendingPhotoDataUrl = c.toDataURL('image/jpeg', 0.72);
+          const prev = document.getElementById('rpPhotoPreview');
+          if (prev) prev.innerHTML = `<img src="${radarPendingPhotoDataUrl}" class="w-full h-full object-cover">`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveRadarProfileFromModal() {
+      const email = getRadarUserEmail();
+      if (!email) return;
+      const payload = {
+        email,
+        displayName: (document.getElementById('rpDisplayName')?.value || '').trim(),
+        route: document.getElementById('rpRouteSelect')?.value || 'Camino Francés',
+        bio: (document.getElementById('rpBioInput')?.value || '').trim(),
+        lang: (typeof currentAppLang !== 'undefined' ? currentAppLang : 'ES')
+      };
+      if (radarPendingPhotoDataUrl !== undefined) payload.photoDataUrl = radarPendingPhotoDataUrl;
+      try {
+        const res = await fetch(getApiUrl('/api/radar/profile'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Error guardando perfil');
+        closeRadarProfileModal();
+        await refreshRadarState();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function openRadarChatRoom(chatId) {
+      if (!radarStateCache || !radarStateCache.chats) return;
+      const chat = radarStateCache.chats.find(c => c.chatId === chatId);
+      if (!chat) return;
+      activeRadarChatId = chatId;
+      activeRadarChatOtherId = chat.other.radarId;
+      const av = document.getElementById('rcOtherAvatar');
+      if (av) {
+        av.style.background = radarColorForId(chat.other.radarId);
+        av.innerHTML = radarAvatarInnerHtml(chat.other);
+      }
+      document.getElementById('rcOtherName').innerText = chat.other.displayName + (chat.other.hasPhysicalShell ? ' 🐚' : '');
+      document.getElementById('rcOtherSub').innerText = (chat.other.route || 'Camino de Santiago') + ' • ' + (chat.other.lang || 'ES');
+      document.getElementById('radarChatModal').classList.remove('hidden');
+      loadRadarChatMessages();
+      if (radarChatPollInterval) clearInterval(radarChatPollInterval);
+      radarChatPollInterval = setInterval(loadRadarChatMessages, 4500);
+    }
+
+    function closeRadarChatModal() {
+      if (radarChatPollInterval) { clearInterval(radarChatPollInterval); radarChatPollInterval = null; }
+      activeRadarChatId = null;
+      activeRadarChatOtherId = null;
+      document.getElementById('radarChatModal').classList.add('hidden');
+      refreshRadarState();
+    }
+
+    async function loadRadarChatMessages() {
+      const email = getRadarUserEmail();
+      if (!email || !activeRadarChatId) return;
+      try {
+        const res = await fetch(getApiUrl('/api/radar/messages?email=' + encodeURIComponent(email) + '&chatId=' + encodeURIComponent(activeRadarChatId)));
+        const data = await res.json();
+        if (!data.success) return;
+        const box = document.getElementById('rcMessagesList');
+        if (!box) return;
+        const msgs = data.messages || [];
+        box.innerHTML = msgs.map(m => {
+          const isMe = m.senderId === data.myRadarId;
+          const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-sm ${isMe ? 'bg-[#1E4D3B] text-white rounded-br-sm' : 'bg-white border border-[#E5DEC9] text-[#1C2826] rounded-bl-sm'}">
+                <div>${escapeHtmlRadar(m.text)}</div>
+                <div class="text-[9px] mt-1 text-right ${isMe ? 'text-emerald-200' : 'text-[#5F6C65]'}">${time}</div>
+              </div>
+            </div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch (e) {}
+    }
+
+    async function sendRadarChatMessage() {
+      const email = getRadarUserEmail();
+      const inp = document.getElementById('rcMessageInput');
+      const text = (inp?.value || '').trim();
+      if (!email || !activeRadarChatId || !text) return;
+      inp.value = '';
+      try {
+        const res = await fetch(getApiUrl('/api/radar/message'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, chatId: activeRadarChatId, text })
+        });
+        const data = await res.json();
+        if (data.success) await loadRadarChatMessages();
+      } catch (e) {}
+    }
+
+    async function blockOrReportRadarUser(targetId) {
+      const email = getRadarUserEmail();
+      if (!email || !targetId) return;
+      const reason = prompt('¿Deseas bloquear a este usuario? (Opcional: escribe el motivo si quieres reportarlo a SmartVieira)', '');
+      if (reason === null) return; // Cancelado
+      try {
+        await fetch(getApiUrl('/api/radar/block'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, targetRadarId: targetId, reason })
+        });
+        closeRadarUserModal();
+        closeRadarChatModal();
+        alert('🚫 Usuario bloqueado. Ya no volverá a aparecerte ni podrá escribirte.');
+        await refreshRadarState();
+      } catch (e) {
+        alert('Error al bloquear usuario.');
+      }
     }
   </script>
 </body>
