@@ -5881,9 +5881,37 @@
     function renderHomeBookings() {
       const container = document.getElementById('activeBookingsContainer');
       const userBookings = getUserBookings();
-      const activeBookings = userBookings.filter(r => r.status !== 'ENTREGADA');
+
+      // Today in Spain (Europe/Madrid): delivered bookings stay visible on Home ALL DAY today,
+      // and archive automatically into "Historial de entregas" the NEXT day!
+      const toSpainDateStr = (val) => {
+        if (!val) return '';
+        const s = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        try {
+          const d = new Date(s);
+          if (isNaN(d.getTime())) return '';
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Europe/Madrid',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).formatToParts(d);
+          return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+        } catch (e) {
+          return s.slice(0, 10);
+        }
+      };
+      const todaySpainStr = toSpainDateStr(new Date().toISOString());
+      const isArchivedDelivered = (r) => {
+        if (r.status !== 'ENTREGADA') return false;
+        const delivDay = toSpainDateStr(r.deliveredAt || r.transportDate || r.createdAt);
+        return !!(delivDay && delivDay < todaySpainStr);
+      };
+
+      const activeBookings = userBookings.filter(r => !isArchivedDelivered(r));
       const deliveredBookings = userBookings
-        .filter(r => r.status === 'ENTREGADA')
+        .filter(r => isArchivedDelivered(r))
         .sort((a, b) => String(b.deliveredAt || b.transportDate || b.createdAt || '').localeCompare(String(a.deliveredAt || a.transportDate || a.createdAt || '')));
 
       const renderPilgrimBookingCard = (r) => {

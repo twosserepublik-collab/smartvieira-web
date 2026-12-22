@@ -2062,10 +2062,17 @@
               : '';
 
             const isHistOpen = !!window.courierHistoryExpanded;
+            const deliveredTodayCount = myDeliveredHistory.filter(r => {
+              const dt = String(r.deliveredAt || r.transportDate || '').slice(0, 10);
+              return dt === todaySpainStr;
+            }).length;
+            const histLabel = deliveredTodayCount > 0
+              ? `📜 Entregadas hoy (${deliveredTodayCount}) • Historial (${myDeliveredHistory.length})`
+              : `📜 Historial de entregas (${myDeliveredHistory.length})`;
             const historyHtml = myDeliveredHistory.length > 0
               ? `<div class="pt-3 mt-3 border-t border-slate-200 space-y-2">
                   <button type="button" onclick="window.courierHistoryExpanded = !window.courierHistoryExpanded; const el=document.getElementById('courierDeliveredHistoryList'); const ar=document.getElementById('courierHistArrow'); if(el) el.classList.toggle('hidden', !window.courierHistoryExpanded); if(ar) ar.innerText = window.courierHistoryExpanded ? '▲ Ocultar' : '▼ Ver';" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between transition-all">
-                    <span class="text-[11px] font-black text-emerald-800">📜 Historial de entregas (${myDeliveredHistory.length})</span>
+                    <span class="text-[11px] font-black text-emerald-800">${histLabel}</span>
                     <span id="courierHistArrow" class="text-[10px] font-extrabold text-emerald-700">${isHistOpen ? '▲ Ocultar' : '▼ Ver'}</span>
                   </button>
                   <div id="courierDeliveredHistoryList" class="${isHistOpen ? '' : 'hidden'} space-y-2">
