@@ -988,7 +988,7 @@
         </div>
 
         <!-- B. Estado ACTIVO (Radar visual + lista cercana) -->
-        <div id="radarActiveBox" class="hidden space-y-4">
+        <div id="radarActiveBox" class="hidden space-y-3.5">
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#EBF3EE] border border-[#C8E0D2]">
             <span class="text-[10.5px] font-bold text-[#1E4D3B]">🔒 Radar activo • Ubicación exacta oculta</span>
             <div class="flex items-center gap-1.5">
@@ -997,6 +997,9 @@
             </div>
           </div>
 
+          <!-- Banner estado Concha SmartVieira (VIP vs Gratis) -->
+          <div id="radarVipBanner"></div>
+
           <!-- Radar Circular Animado -->
           <div id="radarCircleStage" class="relative h-64 rounded-3xl overflow-hidden flex items-center justify-center border border-[#1E4D3B]" style="background:radial-gradient(circle at center,#255E49 0%,#163A2C 100%);">
             <div class="absolute w-56 h-56 rounded-full border border-dashed border-[#FAF7F0]/30"></div>
@@ -1004,15 +1007,31 @@
             <div class="absolute w-20 h-20 rounded-full border border-dashed border-[#FAF7F0]/30"></div>
             <div class="absolute w-56 h-56 rounded-full sv-radar-sweep pointer-events-none"></div>
 
-            <span class="absolute top-3 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">~10 km</span>
-            <span class="absolute top-12 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">~2 km</span>
-            <span class="absolute top-20 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">&lt; 500 m</span>
+            <span id="radarRingOuterLbl" class="absolute top-3 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">2 km</span>
+            <span id="radarRingMidLbl" class="absolute top-12 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">~1 km</span>
+            <span id="radarRingInnerLbl" class="absolute top-20 text-[9px] font-bold text-[#E6C77A] bg-[#163A2C]/90 px-1.5 py-0.5 rounded">&lt; 500 m</span>
 
             <!-- Mi avatar central -->
             <div id="radarCenterMe" class="relative z-10 w-10 h-10 rounded-full bg-[#FAF7F0] text-[#1E4D3B] font-black text-[10px] flex items-center justify-center border-2 border-[#D48B28] shadow-lg overflow-hidden">TÚ</div>
 
             <!-- Avatares cercanos dinámicos -->
             <div id="radarDotsLayer" class="absolute inset-0"></div>
+          </div>
+
+          <!-- Filtros Radar (desbloqueados con Concha SmartVieira) -->
+          <div class="flex items-center gap-2">
+            <select id="radarFilterLang" onchange="applyRadarFilterChange()" class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#E5DEC9] text-[11px] font-bold text-[#1C2826]">
+              <option value="ALL">🌐 Idioma: Todos</option>
+              <option value="ES">🇪🇸 Español</option>
+              <option value="EN">🇬🇧 English</option>
+              <option value="FR">🇫🇷 Français</option>
+              <option value="DE">🇩🇪 Deutsch</option>
+              <option value="PT">🇵🇹 Português</option>
+              <option value="IT">🇮🇹 Italiano</option>
+            </select>
+            <button type="button" id="radarFilterShellBtn" onclick="toggleRadarShellOnlyFilter()" class="px-3 py-2 rounded-xl bg-white border border-[#E5DEC9] text-[11px] font-extrabold text-[#5F6C65] whitespace-nowrap transition-all">
+              🐚 Solo Concha
+            </button>
           </div>
 
           <div class="space-y-2.5">
@@ -1060,6 +1079,7 @@
           <span id="rumBio">Caminando hacia Santiago.</span>
         </div>
         <div id="rumRequestBox" class="space-y-2.5">
+          <div id="rumFreeLimitNote" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900"></div>
           <input type="text" id="rumGreetingInput" maxlength="200" placeholder="Escribe un saludo corto (ej. ¡Hola! ¿Cenamos en el pueblo?)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8D0C0] text-xs text-[#1C2826] focus:border-[#1E4D3B] focus:outline-none">
           <button type="button" id="rumSendBtn" onclick="sendRadarChatRequest()" class="w-full py-3.5 rounded-2xl gold-gradient text-white font-black text-xs shadow-lg">
             👋 Enviar solicitud de chat
@@ -1130,12 +1150,59 @@
             <div id="rcOtherSub" class="text-[10px] text-[#5F6C65] truncate">Chat SmartVieira</div>
           </div>
         </div>
-        <button type="button" onclick="blockOrReportRadarUser(activeRadarChatOtherId)" class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-[10px] font-extrabold text-red-700">🚫 Bloquear</button>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" onclick="triggerRadarChatShellGlow()" title="Hacer brillar mi Concha SmartVieira para reconoceros en persona" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-[10px] font-black text-amber-800">✨ Concha</button>
+          <button type="button" onclick="blockOrReportRadarUser(activeRadarChatOtherId)" class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-[10px] font-extrabold text-red-700">🚫</button>
+        </div>
       </div>
       <div id="rcMessagesList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
       <div class="p-3 bg-white border-t border-[#E5DEC9] flex items-center gap-2">
         <input type="text" id="rcMessageInput" maxlength="480" onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendRadarChatMessage(); }" placeholder="Escribe un mensaje..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs text-[#1C2826] focus:border-[#1E4D3B] focus:outline-none">
         <button type="button" onclick="sendRadarChatMessage()" class="px-4 py-2.5 rounded-2xl gold-gradient text-white font-black text-xs">Enviar</button>
+      </div>
+    </div>
+
+    <!-- MODAL: VENTAJAS DE LA CONCHA SMARTVIEIRA FÍSICA (GANCHO PUNTOS DE VENTA FÍSICOS) -->
+    <div id="radarShellUnlockModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 border border-[#E5DEC9] space-y-4 shadow-2xl">
+        <div class="flex justify-between items-start gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-[#1E4D3B] text-[#E6B84C] flex items-center justify-center text-2xl shadow-sm flex-shrink-0">🐚</div>
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#D48B28]">Ventaja Concha SmartVieira</span>
+              <h3 class="text-base font-black serif-title text-[#1C2826] leading-tight">Desbloquea el Radar Peregrino completo</h3>
+            </div>
+          </div>
+          <button type="button" onclick="closeRadarShellUnlockModal()" class="w-7 h-7 rounded-full bg-[#EFE9DC] text-[#1C2826] font-black text-xs flex-shrink-0">✕</button>
+        </div>
+
+        <p id="rsuReasonTxt" class="text-xs text-[#5F6C65] leading-relaxed">
+          Al vincular tu <strong>Concha SmartVieira física</strong> disfrutas de todas las ventajas del Radar sin cuotas ni suscripciones:
+        </p>
+
+        <div class="p-3.5 rounded-2xl bg-[#F7F3EB] border border-[#E5DEC9] space-y-2 text-[11.5px] text-[#1C2826]">
+          <div class="flex items-start gap-2"><span>📡</span><span><strong>Radio ampliado a 25 km</strong> (ve peregrinos en la etapa siguiente o anterior).</span></div>
+          <div class="flex items-start gap-2"><span>💬</span><span><strong>Solicitudes ilimitadas</strong> al día y <strong>mensaje personalizado</strong>.</span></div>
+          <div class="flex items-start gap-2"><span>👀</span><span><strong>Ver quién te escribe</strong> sin fotos difuminadas ni esperas.</span></div>
+          <div class="flex items-start gap-2"><span>🌟</span><span><strong>Insignia dorada verificada 🐚</strong>, prioridad en la lista y filtros por idioma.</span></div>
+          <div class="flex items-start gap-2"><span>✨</span><span><strong>Encender tu Concha</strong> desde el chat para reconoceros en el albergue o bar.</span></div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#EBF3EE] border border-[#C8E0D2] space-y-1">
+          <div class="text-xs font-black text-[#1E4D3B]">🏪 Consíguela hoy mismo en el Camino</div>
+          <p class="text-[11px] text-[#2F4F43] leading-snug">
+            Pide tu Concha SmartVieira en tu <strong>albergue, tiendas del Camino de Santiago y puntos colaboradores</strong>. En cuanto la tengas, escanea su QR y se desbloquea al instante.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <button type="button" onclick="closeRadarShellUnlockModal(); closeRadarScreen(); switchTab('shell');" class="w-full py-3.5 rounded-2xl gold-gradient text-white font-black text-xs shadow-lg">
+            📷 Ya tengo mi Concha — Vincular por QR
+          </button>
+          <button type="button" onclick="closeRadarShellUnlockModal(); closeRadarScreen(); switchTab('book');" class="w-full py-2 text-[11px] font-bold text-[#1E4D3B] hover:underline text-center">
+            ¿Aún no has salido de casa? Pídela con envío a domicilio →
+          </button>
+        </div>
       </div>
     </div>
 
@@ -5814,56 +5881,73 @@
     function renderHomeBookings() {
       const container = document.getElementById('activeBookingsContainer');
       const userBookings = getUserBookings();
+      const activeBookings = userBookings.filter(r => r.status !== 'ENTREGADA');
+      const deliveredBookings = userBookings
+        .filter(r => r.status === 'ENTREGADA')
+        .sort((a, b) => String(b.deliveredAt || b.transportDate || b.createdAt || '').localeCompare(String(a.deliveredAt || a.transportDate || a.createdAt || '')));
 
-      if (userBookings.length === 0) {
-        container.innerHTML = `
-          <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-2">
+      const renderPilgrimBookingCard = (r) => {
+        let statusBadge = '<span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">🟡 PENDIENTE DE RECOGIDA</span>';
+        let actionBtn = `<p class="text-[11px] text-slate-400 italic">Tu mochila está en ${r.origin}. Cuando el repartidor la recoja, se activará el mapa GPS en tiempo real.</p>`;
+
+        if (r.status === 'EN_CAMINO') {
+          statusBadge = '<span class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black border border-cyan-500/40 animate-pulse">🚚 EN CAMINO (GPS EN VIVO)</span>';
+          actionBtn = `
+            <button onclick="openPilgrimMapModal('${r.id}')" class="w-full mt-2 py-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-bold text-xs flex items-center justify-center space-x-2 transition-all">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              <span>🗺️ Ver Ubicación de mi Mochila en Tiempo Real</span>
+            </button>
+          `;
+        } else if (r.status === 'ENTREGADA') {
+          statusBadge = '<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black border border-emerald-500/40">✅ ENTREGADA EN ALBERGUE</span>';
+          actionBtn = `
+            <button onclick="openPilgrimMapModal('${r.id}')" class="w-full mt-2 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs flex items-center justify-center space-x-2 transition-all">
+              <span>📍 Ver Dónde se Entregó mi Mochila en el Mapa</span>
+            </button>
+          `;
+        }
+
+        const dateTag = r.transportDate ? ` • 📅 ${String(r.transportDate).split('-').reverse().join('/')}` : '';
+        return `
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2.5 shadow-lg">
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-[10px] font-black text-amber-400 uppercase truncate">${r.routeName}${dateTag}</span>
+            ${statusBadge}
+          </div>
+          <div class="text-xs font-bold text-white flex items-center space-x-2">
+            <span>${r.origin}</span>
+            <span class="text-amber-400">→</span>
+            <span class="text-emerald-300">${r.destination}</span>
+          </div>
+          <div class="flex justify-between items-center text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+            <span>Empresa: <strong class="text-amber-300">${r.companyName}</strong></span>
+            <span class="font-bold text-white">${r.price.toFixed(2)}€ (${r.paymentMethod})</span>
+          </div>
+          ${actionBtn}
+        </div>`;
+      };
+
+      const activeHtml = activeBookings.length === 0
+        ? `<div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-2">
             <span class="text-2xl block">🎒</span>
-            <p class="text-xs text-slate-400">No tienes reservas activas de transporte asociadas en BD.</p>
-          </div>
-        `;
-      } else {
-        container.innerHTML = userBookings.map(r => {
-          let statusBadge = '<span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">🟡 PENDIENTE DE RECOGIDA</span>';
-          let actionBtn = `<p class="text-[11px] text-slate-400 italic">Tu mochila está en ${r.origin}. Cuando el repartidor la recoja, se activará el mapa GPS en tiempo real.</p>`;
+            <p class="text-xs text-slate-400">No tienes envíos activos en este momento.</p>
+          </div>`
+        : `<div class="space-y-3">${activeBookings.map(renderPilgrimBookingCard).join('')}</div>`;
 
-          if (r.status === 'EN_CAMINO') {
-            statusBadge = '<span class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black border border-cyan-500/40 animate-pulse">🚚 EN CAMINO (GPS EN VIVO)</span>';
-            actionBtn = `
-              <button onclick="openPilgrimMapModal('${r.id}')" class="w-full mt-2 py-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-bold text-xs flex items-center justify-center space-x-2 transition-all">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                <span>🗺️ Ver Ubicación de mi Mochila en Tiempo Real</span>
-              </button>
-            `;
-          } else if (r.status === 'ENTREGADA') {
-            statusBadge = '<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black border border-emerald-500/40">✅ ENTREGADA EN ALBERGUE</span>';
-            actionBtn = `
-              <button onclick="openPilgrimMapModal('${r.id}')" class="w-full mt-2 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs flex items-center justify-center space-x-2 transition-all">
-                <span>📍 Ver Dónde se Entregó mi Mochila en el Mapa</span>
-              </button>
-            `;
-          }
+      const isHistOpen = !!window.pilgrimHistoryExpanded;
+      const historyHtml = deliveredBookings.length > 0
+        ? `<div class="mt-3 space-y-2.5">
+            <button type="button" onclick="window.pilgrimHistoryExpanded = !window.pilgrimHistoryExpanded; const el=document.getElementById('pilgrimDeliveredHistoryList'); const ar=document.getElementById('pilgrimHistArrow'); if(el) el.classList.toggle('hidden', !window.pilgrimHistoryExpanded); if(ar) ar.innerText = window.pilgrimHistoryExpanded ? '▲ Ocultar' : '▼ Ver';" class="w-full py-2.5 px-4 rounded-2xl bg-[#EBF3EE] hover:bg-[#DFECE4] border border-[#C8E0D2] flex items-center justify-between transition-all">
+              <span class="text-xs font-extrabold text-[#1E4D3B]">📜 Historial de entregas (${deliveredBookings.length})</span>
+              <span id="pilgrimHistArrow" class="text-[10px] font-black text-[#1E4D3B]">${isHistOpen ? '▲ Ocultar' : '▼ Ver'}</span>
+            </button>
+            <div id="pilgrimDeliveredHistoryList" class="${isHistOpen ? '' : 'hidden'} space-y-3">
+              ${deliveredBookings.map(renderPilgrimBookingCard).join('')}
+            </div>
+          </div>`
+        : '';
 
-          return `
-          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2.5 shadow-lg">
-            <div class="flex justify-between items-center">
-              <span class="text-[10px] font-black text-amber-400 uppercase">${r.routeName}</span>
-              ${statusBadge}
-            </div>
-            <div class="text-xs font-bold text-white flex items-center space-x-2">
-              <span>${r.origin}</span>
-              <span class="text-amber-400">→</span>
-              <span class="text-emerald-300">${r.destination}</span>
-            </div>
-            <div class="flex justify-between items-center text-[11px] text-slate-400 border-t border-slate-800 pt-2">
-              <span>Empresa: <strong class="text-amber-300">${r.companyName}</strong></span>
-              <span class="font-bold text-white">${r.price.toFixed(2)}€ (${r.paymentMethod})</span>
-            </div>
-            ${actionBtn}
-          </div>
-        `;
-        }).join('');
-      }
+      container.innerHTML = activeHtml + historyHtml;
     }
 
     
@@ -8026,10 +8110,90 @@
       }
     }
 
+    let radarFilterLangVal = 'ALL';
+    let radarFilterShellOnly = false;
+
+    function isRadarUserVip() {
+      if (radarStateCache && radarStateCache.vipInfo) return !!radarStateCache.vipInfo.hasPhysicalShell;
+      return !!(currentUser && currentUser.deviceId && !String(currentUser.deviceId).toUpperCase().includes('DEMO'));
+    }
+
+    function openRadarShellUnlockModal(customReason) {
+      const el = document.getElementById('rsuReasonTxt');
+      if (el) {
+        el.innerHTML = customReason
+          ? escapeHtmlRadar(customReason)
+          : 'Al vincular tu <strong>Concha SmartVieira física</strong> disfrutas de todas las ventajas del Radar sin cuotas ni suscripciones:';
+      }
+      const m = document.getElementById('radarShellUnlockModal');
+      if (m) m.classList.remove('hidden');
+    }
+
+    function closeRadarShellUnlockModal() {
+      const m = document.getElementById('radarShellUnlockModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function applyRadarFilterChange() {
+      const sel = document.getElementById('radarFilterLang');
+      if (!isRadarUserVip()) {
+        if (sel) sel.value = 'ALL';
+        openRadarShellUnlockModal('El filtro por idioma en el Radar es una ventaja exclusiva para peregrinos con Concha SmartVieira física.');
+        return;
+      }
+      radarFilterLangVal = sel ? sel.value : 'ALL';
+      if (radarStateCache) renderRadarUI(radarStateCache);
+    }
+
+    function toggleRadarShellOnlyFilter() {
+      if (!isRadarUserVip()) {
+        openRadarShellUnlockModal('Filtrar por peregrinos verificados con Concha SmartVieira requiere tener tu propia Concha vinculada.');
+        return;
+      }
+      radarFilterShellOnly = !radarFilterShellOnly;
+      const btn = document.getElementById('radarFilterShellBtn');
+      if (btn) {
+        btn.className = radarFilterShellOnly
+          ? 'px-3 py-2 rounded-xl bg-[#1E4D3B] border border-[#1E4D3B] text-[11px] font-extrabold text-[#E6B84C] whitespace-nowrap transition-all'
+          : 'px-3 py-2 rounded-xl bg-white border border-[#E5DEC9] text-[11px] font-extrabold text-[#5F6C65] whitespace-nowrap transition-all';
+      }
+      if (radarStateCache) renderRadarUI(radarStateCache);
+    }
+
+    async function triggerRadarChatShellGlow() {
+      if (!isRadarUserVip()) {
+        openRadarShellUnlockModal('Encender tu Concha SmartVieira desde el chat para reconoceros en persona es una función exclusiva de la Concha física.');
+        return;
+      }
+      try {
+        if (typeof sendBleColorCommand === 'function') {
+          await sendBleColorCommand('BLINK:212,139,40', 'Dorado Encuentro');
+        }
+      } catch (e) {}
+      const inp = document.getElementById('rcMessageInput');
+      if (inp) {
+        inp.value = '✨ ¡He encendido mi Concha SmartVieira en dorado para que me reconozcas!';
+        await sendRadarChatMessage();
+      }
+    }
+
     function renderRadarUI(data) {
       const reqCount = (data.incomingRequests || []).length;
       const chatCount = (data.chats || []).length;
-      const nearby = data.nearby || [];
+      const vip = data.vipInfo || {
+        hasPhysicalShell: isRadarUserVip(),
+        maxRadiusKm: isRadarUserVip() ? 25 : 2,
+        dailyLimit: isRadarUserVip() ? null : 3,
+        sentTodayCount: 0,
+        remainingToday: isRadarUserVip() ? null : 3,
+        lockedBeyondRadiusCount: 0
+      };
+      const allNearby = data.nearby || [];
+      const nearby = allNearby.filter(u => {
+        if (vip.hasPhysicalShell && radarFilterLangVal !== 'ALL' && String(u.lang || '').toUpperCase() !== radarFilterLangVal) return false;
+        if (vip.hasPhysicalShell && radarFilterShellOnly && !u.hasPhysicalShell) return false;
+        return true;
+      });
 
       // Home card badge
       const homeBadge = document.getElementById('homeRadarBadge');
@@ -8044,7 +8208,7 @@
       }
       if (homeSub) {
         homeSub.innerText = data.myActive
-          ? (nearby.length > 0 ? `${nearby.length} peregrino${nearby.length !== 1 ? 's' : ''} cerca en tu etapa` : 'Radar activo • Buscando peregrinos cerca')
+          ? (allNearby.length > 0 ? `${allNearby.length} peregrino${allNearby.length !== 1 ? 's' : ''} cerca en tu etapa` : 'Radar activo • Buscando peregrinos cerca')
           : 'Conoce peregrinos cerca en tu etapa';
       }
 
@@ -8062,6 +8226,33 @@
         boxAc.classList.toggle('hidden', !data.myActive);
       }
 
+      // VIP / Free Status Banner
+      const vipBanner = document.getElementById('radarVipBanner');
+      if (vipBanner) {
+        if (vip.hasPhysicalShell) {
+          vipBanner.innerHTML = `
+            <div class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-300/70 flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-black text-amber-900">🐚 Concha SmartVieira Verificada</span>
+              <span class="text-[10px] font-bold text-amber-800">25 km • Ilimitado</span>
+            </div>`;
+        } else {
+          vipBanner.innerHTML = `
+            <div onclick="openRadarShellUnlockModal()" class="px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-300/80 flex items-center justify-between gap-2 cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-[10.5px] font-black text-amber-900">Radio: 2 km • Quedan ${vip.remainingToday}/${vip.dailyLimit} saludos hoy</div>
+                <div class="text-[9.5px] text-amber-800 truncate">Amplía a 25 km e ilimitado con tu Concha física</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-[#1E4D3B] text-[#E6B84C] text-[10px] font-black whitespace-nowrap">🐚 25 km</span>
+            </div>`;
+        }
+      }
+
+      // Update ring range labels
+      const rOut = document.getElementById('radarRingOuterLbl');
+      const rMid = document.getElementById('radarRingMidLbl');
+      if (rOut) rOut.innerText = vip.hasPhysicalShell ? '25 km' : '2 km';
+      if (rMid) rMid.innerText = vip.hasPhysicalShell ? '~5 km' : '~1 km';
+
       // Center avatar
       const meEl = document.getElementById('radarCenterMe');
       if (meEl) {
@@ -8076,7 +8267,7 @@
       const dotsLayer = document.getElementById('radarDotsLayer');
       const nearbyLbl = document.getElementById('radarNearbyCountLbl');
       const nearbyList = document.getElementById('radarNearbyList');
-      if (nearbyLbl) nearbyLbl.innerText = `${nearby.length} cerca`;
+      if (nearbyLbl) nearbyLbl.innerText = `${nearby.length} cerca (${vip.maxRadiusKm} km)`;
 
       if (dotsLayer) {
         dotsLayer.innerHTML = nearby.slice(0, 12).map(u => {
@@ -8085,9 +8276,10 @@
           const leftPct = (50 + rPct * Math.cos(rad)).toFixed(1);
           const topPct  = (50 + rPct * Math.sin(rad)).toFixed(1);
           const bg = radarColorForId(u.radarId);
+          const borderCls = u.hasPhysicalShell ? 'border-[#E6B84C] ring-2 ring-[#E6B84C]/60' : 'border-white';
           const shellPin = u.hasPhysicalShell ? `<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#D48B28] text-[8px] flex items-center justify-center border border-[#163A2C]">🐚</span>` : '';
           return `
-            <button type="button" onclick="openRadarUserModal('${u.radarId}')" style="left:${leftPct}%;top:${topPct}%;transform:translate(-50%,-50%);background:${bg};" class="absolute w-9 h-9 rounded-full border-2 border-white text-white font-black text-xs flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-20">
+            <button type="button" onclick="openRadarUserModal('${u.radarId}')" style="left:${leftPct}%;top:${topPct}%;transform:translate(-50%,-50%);background:${bg};" class="absolute w-9 h-9 rounded-full border-2 ${borderCls} text-white font-black text-xs flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-20">
               <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">${radarAvatarInnerHtml(u)}</div>
               ${shellPin}
             </button>`;
@@ -8095,20 +8287,24 @@
       }
 
       if (nearbyList) {
+        let cardsHtml = '';
         if (nearby.length === 0) {
-          nearbyList.innerHTML = `
+          cardsHtml = `
             <div class="glass-card rounded-2xl p-4 text-center text-xs text-[#5F6C65]">
-              Todavía no hay otros peregrinos con el radar activo a menos de 20 km.<br>
+              Todavía no hay otros peregrinos con el radar activo a menos de ${vip.maxRadiusKm} km.<br>
               <span class="text-[11px] font-bold text-[#1E4D3B]">Tu radar sigue activo (6 h): te avisaremos aquí cuando alguien te salude.</span>
             </div>`;
         } else {
-          nearbyList.innerHTML = nearby.map(u => {
+          cardsHtml = nearby.map(u => {
             const bg = radarColorForId(u.radarId);
-            const shellBadge = u.hasPhysicalShell ? ' <span title="SmartVieira física">🐚</span>' : '';
+            const shellBadge = u.hasPhysicalShell
+              ? ' <span class="inline-block px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-black ml-1">🐚 Verificado</span>'
+              : '';
+            const cardBorder = u.hasPhysicalShell ? 'border-amber-300/80' : '';
             const actionTxt = u.relationStatus === 'ACCEPTED' ? 'Chat →' : (u.relationStatus === 'PENDING' ? 'Enviada' : 'Ver');
             return `
-              <div onclick="openRadarUserModal('${u.radarId}')" class="glass-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
-                <div class="w-10 h-10 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0" style="background:${bg};">
+              <div onclick="openRadarUserModal('${u.radarId}')" class="glass-card ${cardBorder} rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="w-10 h-10 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0 ${u.hasPhysicalShell ? 'ring-2 ring-[#D48B28]' : ''}" style="background:${bg};">
                   ${radarAvatarInnerHtml(u)}
                 </div>
                 <div class="flex-1 min-w-0">
@@ -8119,9 +8315,22 @@
               </div>`;
           }).join('');
         }
+
+        // Teaser card if there are pilgrims between 2 km and 25 km
+        if (!vip.hasPhysicalShell && vip.lockedBeyondRadiusCount > 0) {
+          cardsHtml += `
+            <div onclick="openRadarShellUnlockModal('Hay ${vip.lockedBeyondRadiusCount} peregrino(s) más en tu etapa entre 2 km y 25 km. Consigue tu Concha SmartVieira en tu albergue o tienda del Camino para verlos.')" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3 cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-amber-900">🔒 +${vip.lockedBeyondRadiusCount} peregrino${vip.lockedBeyondRadiusCount !== 1 ? 's' : ''} en tu etapa (hasta 25 km)</div>
+                <div class="text-[10.5px] text-amber-800">Desbloquéalos vinculando tu Concha SmartVieira física</div>
+              </div>
+              <span class="px-2.5 py-1.5 rounded-xl bg-[#1E4D3B] text-[#E6B84C] text-[10px] font-black flex-shrink-0">Ver 🐚</span>
+            </div>`;
+        }
+        nearbyList.innerHTML = cardsHtml;
       }
 
-      // Render Incoming Requests
+      // Render Incoming Requests (Blurred preview for non-shell users, full for shell holders)
       const reqList = document.getElementById('radarRequestsList');
       if (reqList) {
         const reqs = data.incomingRequests || [];
@@ -8131,10 +8340,26 @@
           reqList.innerHTML = reqs.map(r => {
             const u = r.from;
             const bg = radarColorForId(u.radarId);
+            if (r.lockedPreview) {
+              return `
+                <div onclick="openRadarShellUnlockModal('¡Un peregrino cerca de ti te ha enviado una solicitud de chat! Vincula tu Concha SmartVieira física para ver su foto sin difuminar, leer su saludo y responder.')" class="glass-card rounded-2xl p-4 space-y-3 border border-amber-300/80 cursor-pointer">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0 blur-sm select-none" style="background:${bg};">
+                      ${radarAvatarInnerHtml(u)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-sm font-black text-[#1C2826]">🔒 ${escapeHtmlRadar(u.displayName)} <span class="text-[10px] font-bold text-[#5F6C65]">(${escapeHtmlRadar(u.lang)})</span></div>
+                      <div class="text-[11px] text-amber-800 font-bold">Quiere conectar contigo en el Camino</div>
+                    </div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[#F7F3EB] border border-[#E5DEC9] text-xs text-[#5F6C65] italic">${escapeHtmlRadar(r.greeting)}</div>
+                  <button type="button" class="w-full py-2.5 rounded-xl bg-[#1E4D3B] text-[#E6B84C] font-black text-xs">🐚 Ver quién te escribe con tu Concha SmartVieira</button>
+                </div>`;
+            }
             return `
               <div class="glass-card rounded-2xl p-4 space-y-3">
                 <div class="flex items-center gap-3">
-                  <div class="w-11 h-11 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0" style="background:${bg};">
+                  <div class="w-11 h-11 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0 ${u.hasPhysicalShell ? 'ring-2 ring-[#D48B28]' : ''}" style="background:${bg};">
                     ${radarAvatarInnerHtml(u)}
                   </div>
                   <div class="flex-1 min-w-0">
@@ -8164,7 +8389,7 @@
             const bg = radarColorForId(u.radarId);
             return `
               <div onclick="openRadarChatRoom('${c.chatId}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer">
-                <div class="w-11 h-11 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0" style="background:${bg};">
+                <div class="w-11 h-11 rounded-full text-white font-black text-sm flex items-center justify-center overflow-hidden flex-shrink-0 ${u.hasPhysicalShell ? 'ring-2 ring-[#D48B28]' : ''}" style="background:${bg};">
                   ${radarAvatarInnerHtml(u)}
                 </div>
                 <div class="flex-1 min-w-0">
@@ -8260,11 +8485,41 @@
 
       const inp = document.getElementById('rumGreetingInput');
       const btn = document.getElementById('rumSendBtn');
-      if (inp) inp.value = '';
+      const limitNote = document.getElementById('rumFreeLimitNote');
+      const isVip = isRadarUserVip();
+      const rem = (radarStateCache && radarStateCache.vipInfo) ? radarStateCache.vipInfo.remainingToday : 3;
+
+      if (inp) {
+        inp.value = '';
+        if (isVip) {
+          inp.readOnly = false;
+          inp.onclick = null;
+          inp.placeholder = 'Escribe un saludo corto (ej. ¡Hola! ¿Cenamos en el pueblo?)';
+          inp.className = 'w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8D0C0] text-xs text-[#1C2826] focus:border-[#1E4D3B] focus:outline-none';
+        } else {
+          inp.readOnly = true;
+          inp.placeholder = '🔒 Mensaje personalizado disponible con Concha SmartVieira';
+          inp.className = 'w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3EB] border border-amber-300 text-xs text-[#5F6C65] cursor-pointer';
+          inp.onclick = () => openRadarShellUnlockModal('Con tu Concha SmartVieira física puedes escribir mensajes personalizados y enviar solicitudes ilimitadas.');
+        }
+      }
+      if (limitNote) {
+        if (!isVip && u.relationStatus !== 'PENDING') {
+          limitNote.classList.remove('hidden');
+          limitNote.innerHTML = rem > 0
+            ? `🐚 Sin Concha física: saludo estándar • <strong>Te quedan ${rem}/3 hoy</strong>.`
+            : `🔒 Has usado tus <strong>3 saludos diarios</strong>. Consigue tu Concha SmartVieira en tu albergue o tienda del Camino para saludos ilimitados.`;
+        } else {
+          limitNote.classList.add('hidden');
+        }
+      }
+
       if (u.relationStatus === 'PENDING') {
         if (btn) { btn.disabled = true; btn.innerText = '⏳ Solicitud enviada (esperando respuesta)'; }
+      } else if (!isVip && rem <= 0) {
+        if (btn) { btn.disabled = false; btn.innerText = '🐚 Desbloquear saludos ilimitados'; }
       } else {
-        if (btn) { btn.disabled = false; btn.innerText = '👋 Enviar solicitud de chat'; }
+        if (btn) { btn.disabled = false; btn.innerText = isVip ? '👋 Enviar solicitud de chat' : '👋 Enviar saludo rápido'; }
       }
       document.getElementById('radarUserModal').classList.remove('hidden');
     }
@@ -8277,7 +8532,14 @@
     async function sendRadarChatRequest() {
       const email = getRadarUserEmail();
       if (!email || !activeRadarTargetId) return;
-      const greeting = (document.getElementById('rumGreetingInput')?.value || '').trim();
+      const isVip = isRadarUserVip();
+      const rem = (radarStateCache && radarStateCache.vipInfo) ? radarStateCache.vipInfo.remainingToday : 3;
+      if (!isVip && rem <= 0) {
+        closeRadarUserModal();
+        openRadarShellUnlockModal('Has alcanzado el límite de 3 saludos diarios sin Concha SmartVieira. Consíguela en tu albergue o tienda del Camino para chatear sin límites.');
+        return;
+      }
+      const greeting = isVip ? (document.getElementById('rumGreetingInput')?.value || '').trim() : '';
       const btn = document.getElementById('rumSendBtn');
       if (btn) btn.disabled = true;
       try {
@@ -8287,7 +8549,14 @@
           body: JSON.stringify({ email, toRadarId: activeRadarTargetId, greeting })
         });
         const data = await res.json();
-        if (!data.success) throw new Error(data.message || 'No se pudo enviar');
+        if (!data.success) {
+          if (data.code === 'SHELL_REQUIRED_LIMIT') {
+            closeRadarUserModal();
+            openRadarShellUnlockModal(data.message);
+            return;
+          }
+          throw new Error(data.message || 'No se pudo enviar');
+        }
         closeRadarUserModal();
         alert('✅ Solicitud enviada. Cuando acepte podrás chatear en la pestaña Chats.');
         await refreshRadarState();

@@ -2635,7 +2635,21 @@ const server = http.createServer(async (req, res) => {
     ensureRadarCollections(db);
     const myId = makeOpaqueRadarId(email);
     const me = db.radarProfiles.find(p => p.radarId === myId);
+    const myPilgrim = (db.pilgrims || []).find(p => String(p.email || '').trim().toLowerCase() === email);
+    const myHasShell = !!(
+      (myPilgrim && myPilgrim.deviceId && !String(myPilgrim.deviceId).toUpperCase().includes('DEMO')) ||
+      (me && me.hasPhysicalShell)
+    );
+    if (me && me.hasPhysicalShell !== myHasShell) {
+      me.hasPhysicalShell = myHasShell;
+    }
     const nowMs = Date.now();
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const DAILY_FREE_LIMIT = 3;
+    const maxRadiusKm = myHasShell ? 25 : 2;
+    const sentTodayCount = db.radarRequests.filter(r =>
+      r.fromId === myId && (nowMs - new Date(r.createdAt || 0).getTime() <= DAY_MS)
+    ).length;
 
     const myActive = !!(
       me &&
@@ -2647,6 +2661,7 @@ const server = http.createServer(async (req, res) => {
 
     // Nearby pilgrims (STRICT reciprocity: only if myActive === true; NEVER return lat/lng!)
     const nearby = [];
+    let lockedBeyondRadiusCount = 0;
     if (myActive) {
       for (const p of db.radarProfiles) {
         if (!p || p.radarId === myId || !p.isVisible) continue;
@@ -2654,7 +2669,11 @@ const server = http.createServer(async (req, res) => {
         if (nowMs - new Date(p.lastActiveAt || 0).getTime() > RADAR_TTL_MS) continue;
         if (isBlockedBetween(db, myId, p.radarId)) continue;
         const km = haversineKm(me.lat, me.lng, p.lat, p.lng);
-        if (km > 20) continue; // Max 20 km stage range
+        if (km > 25) continue; // Hard ceiling 25 km
+        if (km > maxRadiusKm) {
+          lockedBeyondRadiusCount++;
+          continue;
+        }
         const fz = fuzzyDistanceInfo(km);
         const existingReq = db.radarRequests.find(r =>
           (r.fromId === myId && r.toId === p.radarId) ||
@@ -2676,7 +2695,8 @@ const server = http.createServer(async (req, res) => {
           chatId: existingReq && existingReq.status === 'ACCEPTED' ? existingReq.id : null
         });
       }
-      nearby.sort((a, b) => a.sortKm - b.sortKm);
+      // Verified physical SmartVieira shell holders appear first (Boost), then nearest
+      nearby.sort((a, b) => ((b.hasPhysicalShell ? 1 : 0) - (a.hasPhysicalShell ? 1 : 0)) || (a.sortKm - b.sortKm));
     }
 
     const findPubProfile = (rid) => {
@@ -2694,12 +2714,34 @@ const server = http.createServer(async (req, res) => {
 
     const incomingRequests = db.radarRequests
       .filter(r => r.toId === myId && r.status === 'PENDING' && !isBlockedBetween(db, myId, r.fromId))
-      .map(r => ({
-        requestId: r.id,
-        from: findPubProfile(r.fromId),
-        greeting: r.greeting || '',
-        createdAt: r.createdAt
-      }));
+      .map(r => {
+        const pub = findPubProfile(r.fromId);
+        if (!myHasShell) {
+          const maskedName = (pub.displayName || 'P').charAt(0).toUpperCase() + '•••';
+          return {
+            requestId: r.id,
+            lockedPreview: true,
+            from: {
+              radarId: pub.radarId,
+              displayName: maskedName,
+              bio: 'Vincula tu Concha SmartVieira para ver este perfil y leer su saludo.',
+              route: pub.route,
+              lang: pub.lang,
+              photoDataUrl: pub.photoDataUrl,
+              hasPhysicalShell: pub.hasPhysicalShell
+            },
+            greeting: '🔒 Saludo oculto — desbloquéalo con tu Concha SmartVieira',
+            createdAt: r.createdAt
+          };
+        }
+        return {
+          requestId: r.id,
+          lockedPreview: false,
+          from: pub,
+          greeting: r.greeting || '',
+          createdAt: r.createdAt
+        };
+      });
 
     const acceptedChats = db.radarRequests
       .filter(r => r.status === 'ACCEPTED' && (r.fromId === myId || r.toId === myId))
@@ -2722,6 +2764,14 @@ const server = http.createServer(async (req, res) => {
       success: true,
       myRadarId: myId,
       myActive,
+      vipInfo: {
+        hasPhysicalShell: myHasShell,
+        maxRadiusKm,
+        dailyLimit: myHasShell ? null : DAILY_FREE_LIMIT,
+        sentTodayCount,
+        remainingToday: myHasShell ? null : Math.max(0, DAILY_FREE_LIMIT - sentTodayCount),
+        lockedBeyondRadiusCount
+      },
       profile: me ? {
         radarId: me.radarId,
         displayName: me.displayName,
@@ -2729,7 +2779,7 @@ const server = http.createServer(async (req, res) => {
         route: me.route,
         lang: me.lang,
         photoDataUrl: me.photoDataUrl,
-        hasPhysicalShell: me.hasPhysicalShell,
+        hasPhysicalShell: myHasShell,
         isVisible: me.isVisible,
         acceptedRules: me.acceptedRules,
         hasLocation: (me.lat !== null && me.lng !== null)
@@ -2758,6 +2808,13 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(403, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ success: false, message: 'No es posible enviar solicitud a este usuario.' }));
       }
+      const myPilgrim = (db.pilgrims || []).find(p => String(p.email || '').trim().toLowerCase() === email);
+      const myProf = db.radarProfiles.find(p => p.radarId === myId);
+      const myHasShell = !!(
+        (myPilgrim && myPilgrim.deviceId && !String(myPilgrim.deviceId).toUpperCase().includes('DEMO')) ||
+        (myProf && myProf.hasPhysicalShell)
+      );
+
       let existing = db.radarRequests.find(r =>
         (r.fromId === myId && r.toId === toId) || (r.fromId === toId && r.toId === myId)
       );
@@ -2765,11 +2822,31 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ success: true, status: existing.status, requestId: existing.id }));
       }
+
+      if (!myHasShell) {
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const sentToday = db.radarRequests.filter(r =>
+          r.fromId === myId && (Date.now() - new Date(r.createdAt || 0).getTime() <= DAY_MS)
+        ).length;
+        if (sentToday >= 3) {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({
+            success: false,
+            code: 'SHELL_REQUIRED_LIMIT',
+            message: 'Has alcanzado el límite de 3 saludos diarios sin Concha SmartVieira.'
+          }));
+        }
+      }
+
+      const finalGreeting = myHasShell
+        ? (greeting || '¡Hola! Estoy cerca en el Camino 👋')
+        : '¡Hola! Estoy cerca en el Camino 👋 ¿Compartimos etapa?';
+
       const reqObj = {
         id: 'rchat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
         fromId: myId,
         toId,
-        greeting: greeting || '¡Hola! Estoy cerca en el Camino 👋',
+        greeting: finalGreeting,
         status: 'PENDING',
         createdAt: new Date().toISOString()
       };

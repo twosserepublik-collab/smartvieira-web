@@ -1895,22 +1895,26 @@
           };
 
           const myTodayHired = myHired.filter(r => !isFutureBooking(r));
+          const myActiveTodayHired = myTodayHired.filter(r => r.status !== 'ENTREGADA');
+          const myDeliveredHistory = myHired
+            .filter(r => r.status === 'ENTREGADA')
+            .sort((a, b) => String(b.deliveredAt || b.transportDate || b.createdAt || '').localeCompare(String(a.deliveredAt || a.transportDate || a.createdAt || '')));
           const myFutureHired = myHired
-            .filter(r => isFutureBooking(r))
+            .filter(r => isFutureBooking(r) && r.status !== 'ENTREGADA')
             .sort((a, b) => String(a.transportDate || '').localeCompare(String(b.transportDate || '')));
 
-          // Operational arrays ONLY contain today's (or active/overdue) reservations — NEVER future days!
-          myHiredReservationsObjects = myTodayHired;
-          myHiredSmartVieiraIds      = myTodayHired.map(r => r.smartVieiraId);
+          // Operational arrays ONLY contain today's ACTIVE (pending/in-transit) reservations — NEVER delivered or future days!
+          myHiredReservationsObjects = myActiveTodayHired;
+          myHiredSmartVieiraIds      = myActiveTodayHired.map(r => r.smartVieiraId);
 
           // Count by status (TODAY operational)
-          const countEnCamino = myTodayHired.filter(r => r.status === 'EN_CAMINO').length;
-          const countEntregada = myTodayHired.filter(r => r.status === 'ENTREGADA').length;
-          const countPendiente = myTodayHired.filter(r => r.status !== 'EN_CAMINO' && r.status !== 'ENTREGADA').length;
+          const countEnCamino = myActiveTodayHired.filter(r => r.status === 'EN_CAMINO').length;
+          const countEntregada = myDeliveredHistory.length;
+          const countPendiente = myActiveTodayHired.filter(r => r.status !== 'EN_CAMINO').length;
 
           // Badge
           const futureSuffix = myFutureHired.length > 0 ? ` • ${myFutureHired.length} próx. días` : '';
-          document.getElementById('txtLuggageCountBadge').innerText = `${myTodayHired.length} Hoy (${countEnCamino} en ruta)${futureSuffix}`;
+          document.getElementById('txtLuggageCountBadge').innerText = `${myActiveTodayHired.length} Activas (${countEnCamino} en ruta)${futureSuffix}`;
 
           // If there are backpacks in transit, auto-resume GPS tracking!
           if (countEnCamino > 0) {
@@ -2043,9 +2047,9 @@
               </div>`;
             };
 
-            const todayHtml = myTodayHired.length > 0
-              ? myTodayHired.map(r => renderReservationCard(r, false)).join('')
-              : `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500 font-semibold">✅ No tienes mochilas pendientes de recoger hoy.</div>`;
+            const todayHtml = myActiveTodayHired.length > 0
+              ? myActiveTodayHired.map(r => renderReservationCard(r, false)).join('')
+              : `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500 font-semibold">✅ No tienes mochilas pendientes ni en ruta ahora mismo.</div>`;
 
             const futureHtml = myFutureHired.length > 0
               ? `<div class="pt-3 mt-3 border-t border-slate-200 space-y-2">
@@ -2057,7 +2061,20 @@
                 </div>`
               : '';
 
-            checkBox.innerHTML = todayHtml + futureHtml;
+            const isHistOpen = !!window.courierHistoryExpanded;
+            const historyHtml = myDeliveredHistory.length > 0
+              ? `<div class="pt-3 mt-3 border-t border-slate-200 space-y-2">
+                  <button type="button" onclick="window.courierHistoryExpanded = !window.courierHistoryExpanded; const el=document.getElementById('courierDeliveredHistoryList'); const ar=document.getElementById('courierHistArrow'); if(el) el.classList.toggle('hidden', !window.courierHistoryExpanded); if(ar) ar.innerText = window.courierHistoryExpanded ? '▲ Ocultar' : '▼ Ver';" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between transition-all">
+                    <span class="text-[11px] font-black text-emerald-800">📜 Historial de entregas (${myDeliveredHistory.length})</span>
+                    <span id="courierHistArrow" class="text-[10px] font-extrabold text-emerald-700">${isHistOpen ? '▲ Ocultar' : '▼ Ver'}</span>
+                  </button>
+                  <div id="courierDeliveredHistoryList" class="${isHistOpen ? '' : 'hidden'} space-y-2">
+                    ${myDeliveredHistory.map(r => renderReservationCard(r, false)).join('')}
+                  </div>
+                </div>`
+              : '';
+
+            checkBox.innerHTML = todayHtml + futureHtml + historyHtml;
           }
 
         }
