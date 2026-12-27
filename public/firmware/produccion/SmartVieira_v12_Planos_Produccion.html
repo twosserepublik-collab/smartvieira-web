@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>SmartVieira v12 — Planos de Producción Estanca + PCB CH592F</title>
+<style>
+  body { margin:0; background:#0f172a; color:#f8fafc; font-family:system-ui,-apple-system,sans-serif; padding:24px; }
+  h1 { margin:0 0 6px; font-size:22px; color:#fbbf24; }
+  .sub { color:#94a3b8; font-size:13px; margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(410px, 1fr)); gap:20px; }
+  .card { background:#1e293b; border:1px solid #334155; border-radius:16px; padding:16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; color:#38bdf8; }
+  svg { width:100%; height:auto; background:#0b1120; border-radius:12px; border:1px solid #1e293b; }
+  .kpi-bar { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:20px; }
+  .kpi { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:12px 14px; }
+  .kpi .val { font-size:20px; font-weight:800; color:#34d399; }
+  .kpi .lbl { font-size:11px; color:#94a3b8; margin-top:2px; }
+</style>
+</head>
+<body>
+  <h1>🐚 SmartVieira v12 — Recreación CAD Producción (Estanca IP67 · 2 Piezas · PCB CH592F)</h1>
+  <div class="sub">Generado sobre las cotas reales de tu archivo <code>Concha_v11_Luminosa_Estanca</code> (68,46 × 87,30 mm · 0,00 mm modificados en ondas/cúpula exterior).</div>
+
+  <div class="kpi-bar">
+    <div class="kpi"><div class="val">17,83 mm</div><div class="lbl">Grosor total (antes 21,33 mm → -3,50 mm)</div></div>
+    <div class="kpi"><div class="val">6,21 mm</div><div class="lbl">Base inferior bajo junta (antes 9,71 mm → -36%)</div></div>
+    <div class="kpi"><div class="val">2 Piezas</div><div class="lbl">Eliminada tapa de pilas (0 juntas inferiores)</div></div>
+    <div class="kpi"><div class="val">5 × M2 Inox</div><div class="lbl">Tornillos M2×6 ciegos + canal junta 360°</div></div>
+    <div class="kpi"><div class="val">0,80 mm</div><div class="lbl">Diafragma acústico ciego 18 Vpp (0 ranuras)</div></div>
+  </div>
+
+  <div class="grid">
+    <!-- VISTA 1: INTERIOR DE BASE_V12 CON PCB + 2xAAA + JUNTA 360 + TORNILLOS -->
+    <div class="card">
+      <h2>1. Planta Interior (Base v12 + Pilas 2×AAA + PCB Propia CH592F)</h2>
+      <svg viewBox="0 0 400 480">
+        <!-- Contorno real vieira -->
+        <path d="M368.1,232.1 L368.0,228.3 L366.9,221.0 L364.7,213.7 L360.0,205.4 L354.9,197.8 L350.4,184.6 L348.2,174.0 L345.7,166.7 L343.7,162.9 L340.5,158.5 L334.1,152.5 L327.2,147.2 L319.7,141.0 L309.8,131.0 L304.6,124.3 L301.7,120.4 L294.6,110.1 L290.7,104.0 L284.9,93.9 L280.5,83.6 L277.2,67.9 L273.6,52.0 L267.9,37.7 L257.5,25.5 L251.1,22.7 L246.3,22.0 L231.5,22.4 L221.1,22.8 L200.0,20.0 L194.7,21.3 L178.9,22.8 L165.8,22.8 L155.2,21.9 L148.9,22.7 L142.5,25.5 L133.0,36.4 L126.4,52.0 L122.8,67.9 L119.5,83.6 L115.1,93.9 L109.1,104.3 L105.2,110.3 L100.0,118.1 L95.4,124.3 L90.2,131.0 L79.2,142.1 L72.8,147.2 L65.9,152.5 L60.2,157.7 L56.3,162.9 L54.3,166.7 L51.2,175.7 L49.4,185.5 L45.1,197.8 L40.0,205.4 L35.3,213.7 L33.1,221.0 L32.0,228.3 L31.9,232.1 L33.3,243.5 L33.7,255.7 L31.0,264.5 L29.7,276.0 L29.1,284.6 L30.4,291.9 L31.6,295.3 L36.8,305.0 L41.1,319.5 L42.6,330.5 L43.7,339.0 L48.3,349.1 L50.3,352.2 L55.1,358.0 L65.5,374.2 L69.6,384.8 L73.0,391.8 L80.3,400.0 L83.2,402.3 L93.1,408.1 L107.0,421.7 L114.4,430.2 L123.2,436.1 L126.4,437.5 L136.9,440.1 L155.4,446.0 L165.5,452.2 L175.3,455.8 L178.5,456.3 L190.0,455.2 L209.0,455.1 L221.5,456.3 L224.7,455.8 L234.5,452.2 L244.6,446.0 L263.1,440.1 L273.6,437.5 L276.8,436.1 L285.6,430.2 L293.0,421.7 L306.9,408.1 L316.8,402.3 L319.7,400.0 L327.0,391.8 L330.4,384.8 L334.5,374.2 L344.9,358.0 L349.7,352.2 L351.7,349.1 L356.3,339.0 L357.4,330.5 L358.9,319.5 L363.2,305.0 L368.4,295.3 L369.6,291.9 L370.9,284.6 L370.3,276.0 L369.0,264.5 L366.3,255.7 L366.7,243.5 Z" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+        <!-- Canal perimetral junta silicona 360° -->
+        <path d="M359.1,232.5 L359.0,229.0 L358.0,222.0 L355.8,215.1 L351.2,207.3 L346.2,200.2 L342.0,187.7 L340.0,177.7 L337.6,170.8 L335.7,167.2 L332.7,163.0 L326.6,157.4 L319.9,152.5 L312.7,146.8 L303.5,137.4 L298.6,131.0 L295.9,127.2 L289.3,117.3 L285.7,111.5 L280.4,101.7 L276.4,91.6 L273.5,76.1 L270.3,60.4 L265.1,46.3 L255.2,34.2 L249.0,31.5 L244.4,30.8 L230.2,31.3 L220.2,31.8 L200.0,29.0 L194.9,30.3 L179.8,31.8 L167.2,31.7 L157.0,30.7 L151.0,31.5 L144.8,34.2 L135.8,44.9 L129.7,60.4 L126.5,76.1 L123.6,91.6 L119.6,101.7 L114.1,111.8 L110.5,117.6 L105.7,125.0 L101.4,131.0 L96.5,137.4 L86.2,147.8 L80.1,152.5 L73.4,157.4 L67.9,162.3 L64.3,167.2 L62.4,170.8 L59.5,179.3 L57.9,188.6 L53.8,200.2 L48.8,207.3 L44.2,215.1 L42.0,222.0 L41.0,229.0 L40.9,232.5 L42.3,243.3 L42.7,254.9 L39.9,263.2 L38.5,274.1 L37.8,282.4 L39.0,289.2 L40.1,292.5 L45.1,301.7 L49.2,315.5 L50.4,326.0 L51.3,334.2 L55.6,343.9 L57.5,346.8 L62.1,352.4 L71.9,367.8 L75.6,378.1 L78.8,384.9 L85.7,392.8 L88.4,395.0 L98.0,400.5 L111.1,413.7 L118.1,422.0 L126.5,427.7 L129.5,429.1 L139.6,431.5 L157.3,437.2 L166.9,443.3 L176.3,446.9 L179.4,447.4 L190.4,446.2 L208.7,446.1 L220.6,447.4 L223.7,446.9 L233.1,443.3 L242.7,437.2 L260.4,431.5 L270.5,429.1 L273.5,427.7 L281.9,422.0 L288.9,413.7 L302.0,400.5 L311.6,395.0 L314.3,392.8 L321.2,384.9 L324.4,378.1 L328.1,367.8 L337.9,352.4 L342.5,346.8 L344.4,343.9 L348.7,334.2 L349.6,326.0 L350.8,315.5 L354.9,301.7 L359.9,292.5 L361.0,289.2 L362.2,282.4 L361.5,274.1 L360.1,263.2 L357.3,254.9 L357.7,243.3 Z" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="5,3"/>
+
+        <!-- Ojal superior con chimenea estanca -->
+        <circle cx="200.0" cy="55.0" r="26.5" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+        <circle cx="200.0" cy="55.0" r="15" fill="#0b1120" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="200.0" y="58" fill="#94a3b8" font-size="8" text-anchor="middle">Ø6</text>
+
+        <!-- Chapa puente serie AAA (arriba Y=133) -->
+        <rect x="147.5" y="100.0" width="105" height="9" rx="2" fill="#cbd5e1"/>
+        <text x="200.0" y="96" fill="#cbd5e1" font-size="9" text-anchor="middle">Puente serie AAA (sin cables)</text>
+
+        <!-- 2x Pilas AAA (Ø10.5 x 44.5 mm en X=93.8 y X=106.2, Y=87..131.5) -->
+        <rect x="142.8" y="112.5" width="52.5" height="222.5" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="204.8" y="112.5" width="52.5" height="222.5" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="169.0" y="225.0" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">AAA (-)</text>
+        <text x="231.0" y="225.0" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">AAA (+)</text>
+
+        <!-- Diafragma acústico ciego Ø15.6 mm debajo de la PCB en (100, 77.8) -->
+        <circle cx="200.0" cy="381.0" r="39" fill="#422006" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2"/>
+
+        <!-- PCB Propia a medida (Verde soldermask + espina central LED RGB) -->
+        <path d="M92.5,342.5 L191.0,342.5 L191.0,195.0 L209.0,195.0 L209.0,342.5 L307.5,342.5 L290.0,407.5 L110.0,407.5 Z" fill="#065f46" fill-opacity="0.88" stroke="#10b981" stroke-width="2"/>
+        <!-- Muelles AAA soldados en PCB (C5371800) -->
+        <rect x="159.0" y="335.0" width="20" height="9" fill="#fbbf24"/>
+        <rect x="221.0" y="335.0" width="20" height="9" fill="#fbbf24"/>
+        <!-- 2x LEDs RGB 5050 en espina central para iluminar toda la concha sin sombras -->
+        <rect x="193.5" y="215.0" width="13" height="13" rx="2" fill="#f43f5e" stroke="#fff" stroke-width="1"/>
+        <rect x="193.5" y="355.0" width="13" height="13" rx="2" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <!-- Chip CH592F + PAM8904 + Antena Cerámica 2.4GHz -->
+        <rect x="125.0" y="365.0" width="22" height="22" rx="2" fill="#0f172a" stroke="#94a3b8"/>
+        <text x="136.0" y="377" fill="#e2e8f0" font-size="7" text-anchor="middle">CH592F</text>
+        <rect x="252.5" y="367.5" width="18" height="14" rx="2" fill="#0f172a" stroke="#f59e0b"/>
+        <text x="261.5" y="376" fill="#fcd34d" font-size="6.5" text-anchor="middle">18Vpp</text>
+        <rect x="265.0" y="395.0" width="18" height="8" rx="1" fill="#f8fafc"/>
+        <text x="274.0" y="402" fill="#0f172a" font-size="6" font-weight="bold" text-anchor="middle">ANT</text>
+
+        <text x="200.0" y="387.5" fill="#fde68a" font-size="8.5" font-weight="bold" text-anchor="middle">Diafragma Piezo Ciego Ø15,6 (0,8mm)</text>
+
+        <!-- 5 Tornillos M2 Inox -->
+        <circle cx="168.0" cy="62.5" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+           <circle cx="168.0" cy="62.5" r="5.5" fill="#fbbf24"/><circle cx="232.0" cy="62.5" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+           <circle cx="232.0" cy="62.5" r="5.5" fill="#fbbf24"/><circle cx="57.5" cy="280.0" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+           <circle cx="57.5" cy="280.0" r="5.5" fill="#fbbf24"/><circle cx="342.5" cy="280.0" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+           <circle cx="342.5" cy="280.0" r="5.5" fill="#fbbf24"/><circle cx="200.0" cy="431.0" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+           <circle cx="200.0" cy="431.0" r="5.5" fill="#fbbf24"/>
+      </svg>
+    </div>
+
+    <!-- VISTA 2: SECCIÓN LONGITUDINAL COMPARATIVA v11 vs v12 + TRASERA -->
+    <div class="card">
+      <h2>2. Corte Longitudinal Z (v11 vs v12) y Cara Trasera Monolítica</h2>
+      <svg viewBox="0 0 400 480">
+        <!-- Comparativa grosor v11 (21.33mm) vs v12 (17.83mm) -->
+        <text x="20" y="26" fill="#94a3b8" font-size="11" font-weight="bold">ANTES (v11): 21,33 mm totales · 3 piezas (con tapa pilas)</text>
+        <rect x="25" y="36" width="350" height="48" rx="6" fill="#334155" stroke="#64748b"/>
+        <rect x="25" y="84" width="350" height="48" rx="3" fill="#7f1d1d" stroke="#ef4444" stroke-dasharray="4,2"/>
+        <text x="200" y="64" fill="#e2e8f0" font-size="11" text-anchor="middle">Cúpula Concha_v11 (11,62 mm — INTACTA)</text>
+        <text x="200" y="112" fill="#fecaca" font-size="11" text-anchor="middle">Base + Tapa Pilas v11 (9,71 mm — junta abierta al agua)</text>
+
+        <text x="20" y="164" fill="#34d399" font-size="11" font-weight="bold">AHORA (v12): 17,83 mm totales (-3,50 mm) · 2 piezas 100% estancas</text>
+        <!-- Cúpula intacta -->
+        <path d="M25,222 Q200,162 375,222 L375,226 L25,226 Z" fill="#0ea5e9" fill-opacity="0.3" stroke="#38bdf8" stroke-width="2"/>
+        <!-- Base v12 más fina (6.21 mm) -->
+        <rect x="25" y="226" width="350" height="31" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+        <!-- Pilas AAA dentro -->
+        <rect x="115" y="198" width="185" height="48" rx="10" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="207" y="226" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">2×AAA Ø10,5 mm (holgura real ≥ +1,1 mm al techo)</text>
+        <!-- PCB + Diafragma 0.8mm a la izquierda -->
+        <rect x="48" y="232" width="60" height="6" fill="#10b981"/>
+        <text x="78" y="228" fill="#6ee7b7" font-size="8.5" text-anchor="middle">PCB CH592F</text>
+        <rect x="56" y="246" width="44" height="5" fill="#f59e0b"/>
+        <text x="78" y="272" fill="#fbbf24" font-size="8.5" text-anchor="middle">Membrana ciega 0,8 mm (Piezo 18 Vpp)</text>
+        <text x="235" y="272" fill="#93c5fd" font-size="8.5" text-anchor="middle">Rebaje externo etiqueta QR 20×30 mm (0,35 mm)</text>
+
+        <!-- Mini planta trasera exterior -->
+        <text x="20" y="306" fill="#38bdf8" font-size="11" font-weight="bold">Vista Exterior Trasera (Lisa, sin tapa de pilas, QR 20×30 centrado)</text>
+        <g transform="translate(115, 290) scale(0.42)">
+          <path d="M368.1,232.1 L368.0,228.3 L366.9,221.0 L364.7,213.7 L360.0,205.4 L354.9,197.8 L350.4,184.6 L348.2,174.0 L345.7,166.7 L343.7,162.9 L340.5,158.5 L334.1,152.5 L327.2,147.2 L319.7,141.0 L309.8,131.0 L304.6,124.3 L301.7,120.4 L294.6,110.1 L290.7,104.0 L284.9,93.9 L280.5,83.6 L277.2,67.9 L273.6,52.0 L267.9,37.7 L257.5,25.5 L251.1,22.7 L246.3,22.0 L231.5,22.4 L221.1,22.8 L200.0,20.0 L194.7,21.3 L178.9,22.8 L165.8,22.8 L155.2,21.9 L148.9,22.7 L142.5,25.5 L133.0,36.4 L126.4,52.0 L122.8,67.9 L119.5,83.6 L115.1,93.9 L109.1,104.3 L105.2,110.3 L100.0,118.1 L95.4,124.3 L90.2,131.0 L79.2,142.1 L72.8,147.2 L65.9,152.5 L60.2,157.7 L56.3,162.9 L54.3,166.7 L51.2,175.7 L49.4,185.5 L45.1,197.8 L40.0,205.4 L35.3,213.7 L33.1,221.0 L32.0,228.3 L31.9,232.1 L33.3,243.5 L33.7,255.7 L31.0,264.5 L29.7,276.0 L29.1,284.6 L30.4,291.9 L31.6,295.3 L36.8,305.0 L41.1,319.5 L42.6,330.5 L43.7,339.0 L48.3,349.1 L50.3,352.2 L55.1,358.0 L65.5,374.2 L69.6,384.8 L73.0,391.8 L80.3,400.0 L83.2,402.3 L93.1,408.1 L107.0,421.7 L114.4,430.2 L123.2,436.1 L126.4,437.5 L136.9,440.1 L155.4,446.0 L165.5,452.2 L175.3,455.8 L178.5,456.3 L190.0,455.2 L209.0,455.1 L221.5,456.3 L224.7,455.8 L234.5,452.2 L244.6,446.0 L263.1,440.1 L273.6,437.5 L276.8,436.1 L285.6,430.2 L293.0,421.7 L306.9,408.1 L316.8,402.3 L319.7,400.0 L327.0,391.8 L330.4,384.8 L334.5,374.2 L344.9,358.0 L349.7,352.2 L351.7,349.1 L356.3,339.0 L357.4,330.5 L358.9,319.5 L363.2,305.0 L368.4,295.3 L369.6,291.9 L370.9,284.6 L370.3,276.0 L369.0,264.5 L366.3,255.7 L366.7,243.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+          <circle cx="200.0" cy="55.0" r="15" fill="#0b1120" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="150.0" y="140.0" width="100" height="150" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+          <text x="200.0" y="215.0" fill="#38bdf8" font-size="22" font-weight="bold" text-anchor="middle">QR 20×30</text>
+          <circle cx="168.0" cy="62.5" r="12" fill="#0b1120" stroke="#fbbf24" stroke-width="3"/><circle cx="232.0" cy="62.5" r="12" fill="#0b1120" stroke="#fbbf24" stroke-width="3"/><circle cx="57.5" cy="280.0" r="12" fill="#0b1120" stroke="#fbbf24" stroke-width="3"/><circle cx="342.5" cy="280.0" r="12" fill="#0b1120" stroke="#fbbf24" stroke-width="3"/><circle cx="200.0" cy="431.0" r="12" fill="#0b1120" stroke="#fbbf24" stroke-width="3"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

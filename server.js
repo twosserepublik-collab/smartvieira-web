@@ -543,7 +543,15 @@ const mimeTypes = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
-  '.apk': 'application/vnd.android.package-archive'
+  '.apk': 'application/vnd.android.package-archive',
+  '.aab': 'application/octet-stream',
+  '.zip': 'application/zip',
+  '.3mf': 'model/3mf',
+  '.csv': 'text/csv; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.c': 'text/plain; charset=utf-8',
+  '.ino': 'text/plain; charset=utf-8',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 };
 
 // =========================================================================
