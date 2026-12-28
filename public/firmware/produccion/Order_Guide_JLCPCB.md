@@ -15,7 +15,7 @@
 - **`BZ1` (`XHXDZ SMD9018` compatible `Murata PKMCS0909E4000-R1`, `LCSC C49246958`):** Zumbador piezoeléctrico pasivo SMD `9 × 9 × 1,8 mm` (`4 kHz`, hasta `25 Vpp`) **ya soldado por robot en la cara superior**, con `+6,41 mm` de cámara acústica libre bajo la cúpula de la concha. *(Además se mantienen en la cara inferior los 2 pads `PZ1` y `PZ2` por si en el lote prototipo quieres comparar también un disco cerámico pegado al diafragma ciego de `0,80 mm`).*
 - **`BT1` y `BT2` (`MYOUNG MY-AAA-13-J`, `LCSC C5371801`):** Las **2 bornas individuales de muelle para pilas AAA** (huella oficial THT de 2 pines a `6,10 mm` orientadas hacia `+Y`), **incluidas en el BOM/CPL para que JLCPCB las entregue también soldadas** mediante su proceso THT automático/ola.
 - **`ANT1` (`Walsin RFANT3216120A5T`, `LCSC C127629`) + `Y1` (`YXC 32MHz ±10ppm`, `LCSC C2982343`):** Antena cerámica BLE 2.4 GHz con zona *RF Keep-Out* libre de cobre y cristal de precisión.
-- **`LED1..LED6` (`LCSC C2286 / C72043 / C72041`) + `Q1` (`AO3401A` protección inversión polaridad) + `D1` (`B5819W` alimentación pogo USB 5V) + pasivos Basic (`$0` setup fee).**
+- **`LED1..LED6` (`LCSC C2286 / C965804 / C965807`) + `Q1` (`AO3401A` protección inversión polaridad) + `D1` (`B5819W` alimentación pogo USB 5V) + pasivos Basic (`$0` setup fee).**
 
 ---
 
