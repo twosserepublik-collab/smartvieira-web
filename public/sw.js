@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vieira-app-FINAL-v13.62.3';
+const CACHE_NAME = 'vieira-app-FINAL-v13.62.4';
 const urlsToCache = [
   '/',
   '/caminos-data.js',
